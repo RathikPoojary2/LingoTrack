@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff905c" />
+      <stop offset="55%" stop-color="#ffc478" />
+      <stop offset="100%" stop-color="#fff0bc" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#fff6bd" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fff6bd" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#fff6bd" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="sandstone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e09d55" />
+      <stop offset="100%" stop-color="#a86128" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)" />
+  <circle cx="96" cy="78" r="68" fill="url(#glow)" />
+  <circle cx="96" cy="78" r="24" fill="#fff5b5" />
+  <g fill="#fff5eb" opacity="0.75">
+    <ellipse cx="78" cy="58" rx="34" ry="12" />
+    <ellipse cx="100" cy="50" rx="22" ry="12" />
+    <ellipse cx="62" cy="56" rx="18" ry="10" />
+    <ellipse cx="305" cy="82" rx="30" ry="10" />
+    <ellipse cx="325" cy="75" rx="18" ry="10" />
+  </g>
+  <path d="M0 218 Q85 186 175 210 T340 204 L400 214 V300 H0 Z" fill="#a88c6c" />
+  <path d="M0 246 Q110 226 220 242 T400 236 V300 H0 Z" fill="#6c8c58" />
+  <!-- Konark Sun Temple Jagamohana stepped roof -->
+  <rect x="108" y="186" width="184" height="58" fill="url(#sandstone)" />
+  <!-- Stepped horizontal pidha tiers -->
+  <polygon points="104,186 296,186 284,168 116,168" fill="#d18741" />
+  <polygon points="118,168 282,168 270,150 130,150" fill="#e39d56" />
+  <polygon points="134,150 266,150 254,132 146,132" fill="#d18741" />
+  <polygon points="150,132 250,132 238,116 162,116" fill="#e39d56" />
+  <polygon points="168,116 232,116 220,102 180,102" fill="#d18741" />
+  <!-- Amalaka crown -->
+  <ellipse cx="200" cy="94" rx="22" ry="9" fill="#b36627" />
+  <circle cx="200" cy="82" r="7" fill="#d9934c" />
+  <!-- Iconic Konark Stone Chariot Wheel in foreground -->
+  <g transform="translate(154,230)">
+    <circle cx="0" cy="0" r="34" fill="#c97b38" stroke="#7d4315" stroke-width="4" />
+    <circle cx="0" cy="0" r="26" fill="none" stroke="#f5c07d" stroke-width="2" />
+    <circle cx="0" cy="0" r="7" fill="#7d4315" />
+    <g stroke="#7d4315" stroke-width="2.5">
+      <line x1="0" y1="-28" x2="0" y2="28" /><line x1="-28" y1="0" x2="28" y2="0" />
+      <line x1="-20" y1="-20" x2="20" y2="20" /><line x1="-20" y1="20" x2="20" y2="-20" />
+    </g>
+  </g>
+  <g transform="translate(262,238) scale(0.75)">
+    <circle cx="0" cy="0" r="34" fill="#c97b38" stroke="#7d4315" stroke-width="4" />
+    <circle cx="0" cy="0" r="7" fill="#7d4315" />
+    <g stroke="#7d4315" stroke-width="2.5">
+      <line x1="0" y1="-28" x2="0" y2="28" /><line x1="-28" y1="0" x2="28" y2="0" />
+      <line x1="-20" y1="-20" x2="20" y2="20" /><line x1="-20" y1="20" x2="20" y2="-20" />
+    </g>
+  </g>
+  <rect x="0" y="252" width="400" height="48" fill="#5e874d" />
+</svg>

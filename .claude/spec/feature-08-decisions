@@ -1,0 +1,18 @@
+Approved as drafted. Implement Feature 08: Practice using the ten approved decisions in the specification.
+
+Follow our spec-first, one-feature-at-a-time workflow.
+
+1. Finalize "feature-08-spec.md" and preserve the approved scope and API contracts.
+2. Implement "GET /practice" and "GET /practice/{category}" as read-only endpoints.
+3. Derive categories from question type without adding a migration or stored category column.
+4. Reuse the existing answer-free question serializer, answer endpoint, XP, idempotency, mastery, authentication, language visibility and unit-locking logic.
+5. Include Speaking as a fixed "Coming soon" category without implementing Gemini functionality.
+6. Use only published, non-challenge questions from unlocked and started units. Apply deterministic question ordering and interleave categories for Mixed.
+7. Align Revision eligibility with the same unlocked-and-started rule. Do not otherwise change Feature 07 behavior.
+8. Do not create grammar or additional practice content as part of Feature 08.
+9. Add tests for category derivation, empty pools, question ordering, Mixed interleaving, authentication, onboarding, language isolation, unit locking, answer leakage, and read-only behavior.
+10. Run focused tests and the complete backend test suite. Report changed files and results.
+
+Deployment restrictions: Feature 07 is not yet deployed. Migration 0006, the modified seed, German draft review and the live Revision smoke test remain pending. Do not apply migrations, run the modified seed against Neon, or deploy Feature 08. The current repository's dependency on "question_vocabulary" must be resolved through the Feature 07 deployment gate before this version is deployed.
+
+Do not start Feature 09. Finish implementation and local testing, then wait for my review.

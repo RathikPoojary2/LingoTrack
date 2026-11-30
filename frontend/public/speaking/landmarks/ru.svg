@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#68b0f0" />
+      <stop offset="55%" stop-color="#bae0ff" />
+      <stop offset="100%" stop-color="#f2f8ff" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#fffbe0" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fffbe0" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#fffbe0" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)" />
+  <circle cx="88" cy="68" r="62" fill="url(#glow)" />
+  <circle cx="88" cy="68" r="21" fill="#fffbe0" />
+  <g fill="#ffffff" opacity="0.9">
+    <ellipse cx="78" cy="58" rx="34" ry="12" />
+    <ellipse cx="100" cy="50" rx="22" ry="12" />
+    <ellipse cx="62" cy="56" rx="18" ry="10" />
+    <ellipse cx="305" cy="82" rx="30" ry="10" />
+    <ellipse cx="325" cy="75" rx="18" ry="10" />
+  </g>
+  <!-- Snowy Moscow background hills & Kremlin wall hint -->
+  <rect x="0" y="218" width="90" height="26" fill="#c44d4d" />
+  <rect x="310" y="218" width="90" height="26" fill="#c44d4d" />
+  <path d="M0 242 Q120 228 240 242 T400 236 V300 H0 Z" fill="#eef6ff" />
+  <!-- Saint Basil's Cathedral base -->
+  <rect x="94" y="182" width="212" height="62" fill="#f7ece0" stroke="#b3594b" stroke-width="1.5" />
+  <rect x="94" y="182" width="212" height="14" fill="#d95248" />
+  <!-- Central tent-roofed tower -->
+  <rect x="184" y="96" width="32" height="90" fill="#fff8f0" stroke="#b3594b" stroke-width="1.2" />
+  <polygon points="180,96 200,44 220,96" fill="#d94e45" />
+  <path d="M191 44 Q200 26 209 44 Q200 50 191 44 Z" fill="#ffd24d" />
+  <!-- Flanking colorful swirled onion-dome towers -->
+  <!-- Left outer blue/yellow dome -->
+  <rect x="108" y="138" width="28" height="48" fill="#f5e6d8" />
+  <path d="M104 138 Q102 110 122 98 Q142 110 140 138 Z" fill="#2e8ad6" />
+  <path d="M112 136 Q122 112 132 136" fill="none" stroke="#ffd24d" stroke-width="3" />
+  <!-- Left inner green/red dome -->
+  <rect x="142" y="118" width="34" height="68" fill="#faefe4" />
+  <path d="M138 118 Q136 86 159 72 Q182 86 180 118 Z" fill="#32a858" />
+  <path d="M148 116 Q159 88 170 116" fill="none" stroke="#ffeb6b" stroke-width="3.5" />
+  <!-- Right inner red/white dome -->
+  <rect x="224" y="118" width="34" height="68" fill="#faefe4" />
+  <path d="M220 118 Q218 86 241 72 Q264 86 262 118 Z" fill="#e0483e" />
+  <path d="M230 116 Q241 88 252 116" fill="none" stroke="#ffffff" stroke-width="3.5" />
+  <!-- Right outer gold/purple dome -->
+  <rect x="264" y="138" width="28" height="48" fill="#f5e6d8" />
+  <path d="M260 138 Q258 110 278 98 Q298 110 296 138 Z" fill="#f0b63a" />
+  <path d="M268 136 Q278 112 288 136" fill="none" stroke="#d63b49" stroke-width="3" />
+  <!-- Cathedral entrance arches -->
+  <g fill="#a33e36">
+    <path d="M188 244 V212 A12 12 0 0 1 212 212 V244 Z" />
+    <path d="M118 244 V218 A8 8 0 0 1 134 218 V244 Z" />
+    <path d="M266 244 V218 A8 8 0 0 1 282 218 V244 Z" />
+  </g>
+  <!-- Red Square cobbles -->
+  <polygon points="168,244 232,244 268,300 132,300" fill="#c9ccd6" />
+</svg>

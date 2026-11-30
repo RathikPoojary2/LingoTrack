@@ -1,0 +1,143 @@
+/* Lumo AI: the "Ask Lumo AI" selection button and its panel. Frosted glass, soft light and the site's cool slate-and-aqua palette. */
+
+/* ---- the floating button ---- */
+.lumo-fab {
+  position: fixed; z-index: 70; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 17px 0 13px; border: 0; border-radius: 999px; overflow: hidden;
+  font: 700 0.88rem var(--font-head); letter-spacing: 0.01em; color: #fff; cursor: pointer; white-space: nowrap;
+  background: linear-gradient(135deg, #3f4fb8 0%, #4a5d9a 45%, #2a8fa8 100%);
+  box-shadow: 0 10px 26px rgba(31, 42, 77, 0.34), 0 0 0 1px rgba(255, 255, 255, 0.35) inset, 0 0 22px rgba(143, 208, 224, 0.55);
+  animation: lumo-pop 0.2s var(--ease);
+}
+.lumo-fab svg { color: #d8f3fa; filter: drop-shadow(0 0 5px rgba(216, 243, 250, 0.9)); }
+.lumo-fab::after { /* a slow shine across the button */
+  content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent); animation: lumo-shine 3.6s ease-in-out infinite;
+}
+.lumo-fab:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(31, 42, 77, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.4) inset, 0 0 28px rgba(143, 208, 224, 0.75); }
+.lumo-fab:focus-visible { outline: none; box-shadow: var(--focus), 0 10px 26px rgba(31, 42, 77, 0.34); }
+@keyframes lumo-pop { from { opacity: 0; transform: translateY(6px) scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes lumo-shine { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+
+/* ---- the panel ---- */
+.lumo-panel {
+  position: fixed; z-index: 80; right: 22px; bottom: 22px; width: min(430px, calc(100vw - 24px)); max-height: min(80vh, 700px); display: flex; flex-direction: column;
+  border-radius: 26px; overflow: hidden; color: var(--ink); outline: none;
+  background: rgba(247, 250, 254, 0.88); backdrop-filter: blur(22px) saturate(1.2); -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.8); box-shadow: 0 30px 80px rgba(31, 42, 77, 0.34), 0 0 0 1px rgba(31, 42, 77, 0.04);
+}
+.lumo-head {
+  position: relative; display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; color: #fff;
+  background: linear-gradient(120deg, #34457f 0%, #4a5d9a 55%, #2a8fa8 120%);
+}
+.lumo-head::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(240px 90px at 90% -20%, rgba(255, 255, 255, 0.28), transparent 70%); }
+.lumo-head > * { position: relative; z-index: 1; }
+.lumo-head svg { flex: none; }
+.lumo-titles { flex: 1; min-width: 0; line-height: 1.15; }
+.lumo-titles h2 { margin: 0; font-size: 1.08rem; color: #fff; letter-spacing: 0; }
+.lumo-titles p { margin: 2px 0 0; font-size: 0.76rem; color: rgba(255, 255, 255, 0.8); }
+.lumo-x { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.18); color: #fff; cursor: pointer; transition: background 0.15s, transform 0.15s; }
+.lumo-x:hover { background: rgba(255, 255, 255, 0.32); transform: rotate(90deg); }
+.lumo-x:focus-visible, .lumo-reset:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.lumo-head .lumo-reset { color: #fff; background: rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 4px 11px; text-decoration: none; }
+.lumo-head .lumo-reset:hover { background: rgba(255, 255, 255, 0.3); }
+
+.lumo-body { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 14px; overflow-y: auto; min-height: 0; scrollbar-width: thin; }
+
+.lumo-link { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 4px 6px; font: 600 0.8rem var(--font-body); color: var(--violet-600); cursor: pointer; border-radius: 8px; }
+.lumo-link:hover:not(:disabled) { background: rgba(74, 93, 154, 0.1); }
+.lumo-link:disabled { color: var(--muted); opacity: 0.45; cursor: default; }
+
+/* the selected text, as a quotation */
+.lumo-selected { display: grid; gap: 6px; padding: 10px 12px 8px 14px; border-radius: 16px; position: relative; background: rgba(255, 255, 255, 0.78); border: 1px solid rgba(31, 42, 77, 0.08); }
+.lumo-selected::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: 4px; background: linear-gradient(180deg, #2a8fa8, #4a5d9a); }
+.lumo-selected > label { font: 700 0.7rem var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lumo-selected textarea {
+  width: 100%; resize: none; padding: 2px 0; border: 0; outline: none; background: transparent; color: var(--ink);
+  font: 600 1.05rem/1.4 var(--font-head); letter-spacing: 0.005em;
+}
+.lumo-selected textarea::placeholder { font: 500 0.92rem var(--font-body); color: var(--muted); }
+.lumo-selected:focus-within { box-shadow: 0 0 0 2px rgba(74, 93, 154, 0.35); }
+.lumo-selected-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lumo-lang { display: inline-flex; align-items: center; gap: 5px; min-width: 0; padding: 0 4px 0 8px; border-radius: 999px; background: var(--paper-2); color: var(--violet-600); }
+.lumo-lang select { max-width: 190px; min-height: 28px; padding: 0 6px; border: 0; background: transparent; color: var(--ink); font: 700 0.8rem var(--font-body); cursor: pointer; }
+.lumo-lang select:focus-visible { outline: 2px solid var(--violet-500); border-radius: 8px; }
+
+/* quick actions */
+.lumo-actions { display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 6px; margin: 0 -2px; scrollbar-width: none; }
+.lumo-actions::-webkit-scrollbar { display: none; }
+.lumo-chip {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; cursor: pointer; font: 700 0.84rem var(--font-head);
+  color: var(--ink); background: #fff; border: 1px solid rgba(31, 42, 77, 0.1); box-shadow: 0 3px 10px rgba(31, 42, 77, 0.08);
+  transition: transform 0.15s var(--ease), box-shadow 0.15s, background 0.15s, color 0.15s;
+}
+.lumo-chip svg { color: var(--gold-500); transition: color 0.15s; }
+.lumo-chip:hover:not(:disabled) { transform: translateY(-2px); background: linear-gradient(135deg, #4a5d9a, #2a8fa8); color: #fff; box-shadow: 0 8px 18px rgba(31, 42, 77, 0.22); }
+.lumo-chip:hover:not(:disabled) svg { color: #d8f3fa; }
+.lumo-chip:focus-visible { outline: 2px solid var(--violet-500); outline-offset: 2px; }
+.lumo-chip:disabled { opacity: 0.45; cursor: default; box-shadow: none; }
+
+/* the conversation */
+.lumo-chat { display: flex; flex-direction: column; gap: 10px; min-height: 70px; }
+.lumo-empty {
+  display: grid; place-items: center; margin: 0; padding: 18px 14px; border-radius: 16px; text-align: center; font-size: 0.9rem; color: var(--muted);
+  background: repeating-linear-gradient(135deg, rgba(74, 93, 154, 0.05) 0 10px, transparent 10px 20px), rgba(255, 255, 255, 0.55); border: 1px dashed rgba(31, 42, 77, 0.18);
+}
+.lumo-msg { position: relative; display: grid; gap: 3px; max-width: 92%; padding: 9px 13px; border-radius: 18px; font-size: 0.93rem; line-height: 1.55; animation: lumo-in 0.25s var(--ease); }
+.lumo-msg strong { font: 700 0.68rem var(--font-body); letter-spacing: 0.07em; text-transform: uppercase; opacity: 0.75; }
+.lumo-msg p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lumo-msg.is-user { align-self: flex-end; color: #fff; border-bottom-right-radius: 6px; background: linear-gradient(135deg, #4a5d9a, #34457f); box-shadow: 0 6px 16px rgba(52, 69, 127, 0.28); }
+.lumo-msg.is-assistant { align-self: flex-start; color: var(--ink); background: #fff; border: 1px solid rgba(31, 42, 77, 0.08); border-bottom-left-radius: 6px; box-shadow: 0 6px 18px rgba(31, 42, 77, 0.1); }
+.lumo-msg.is-assistant strong { color: var(--sky-500); opacity: 1; }
+@keyframes lumo-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.lumo-listen { justify-self: start; margin-top: 4px; min-height: 30px; }
+.lumo-thinking { display: inline-flex; align-self: flex-start; align-items: center; gap: 9px; margin: 0; padding: 8px 14px; border-radius: 999px; background: #fff; border: 1px solid rgba(31, 42, 77, 0.08); color: var(--muted); font-size: 0.86rem; box-shadow: 0 4px 12px rgba(31, 42, 77, 0.08); }
+.lumo-dots { display: inline-flex; gap: 4px; }
+.lumo-dots i { width: 7px; height: 7px; border-radius: 50%; background: linear-gradient(135deg, #4a5d9a, #2a8fa8); animation: lumo-dot 1s ease-in-out infinite; }
+.lumo-dots i:nth-child(2) { animation-delay: 0.15s; }
+.lumo-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes lumo-dot { 0%, 100% { opacity: 0.3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } }
+.lumo-error { display: grid; gap: 8px; justify-items: start; padding: 11px 14px; border-radius: 16px; background: #fdeeea; color: #7f1d10; border: 1px solid rgba(181, 72, 58, 0.3); }
+.lumo-error p { margin: 0; font-size: 0.9rem; }
+.lumo-error .lumo-chip { background: #fff; }
+
+/* the question composer */
+.lumo-ask { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 14px; border-radius: 999px; background: #fff; border: 1px solid rgba(31, 42, 77, 0.12); box-shadow: 0 4px 14px rgba(31, 42, 77, 0.08); transition: box-shadow 0.15s, border-color 0.15s; }
+.lumo-ask:focus-within { border-color: var(--violet-500); box-shadow: 0 0 0 3px rgba(74, 93, 154, 0.2); }
+.lumo-ask input { flex: 1; min-width: 0; min-height: 38px; padding: 0; border: 0; outline: none; background: transparent; color: var(--ink); font: 500 0.95rem var(--font-body); }
+.lumo-send { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border: 0; border-radius: 50%; cursor: pointer; color: #fff; background: linear-gradient(135deg, #4a5d9a, #2a8fa8); box-shadow: 0 4px 12px rgba(52, 69, 127, 0.3); transition: transform 0.15s; }
+.lumo-send:hover:not(:disabled) { transform: scale(1.06); }
+.lumo-send:focus-visible { outline: 2px solid var(--violet-500); outline-offset: 2px; }
+.lumo-send:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
+.lumo-note { margin: 0; text-align: center; font-size: 0.72rem; color: var(--muted); }
+
+/* the selected text, quick actions and question box never shrink away when a long answer arrives: the body scrolls instead */
+.lumo-selected, .lumo-actions, .lumo-ask, .lumo-note, .lumo-selected textarea { flex-shrink: 0; }
+.lumo-selected textarea { height: 56px; }
+.lumo-chat { flex: 1 0 auto; }
+
+@media (max-width: 640px) {
+  .lumo-panel { right: 0; left: 0; bottom: 0; width: 100%; max-height: 84vh; border-radius: 26px 26px 0 0; }
+  .lumo-panel::before { content: ''; position: absolute; z-index: 2; top: 6px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: rgba(255, 255, 255, 0.55); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lumo-fab, .lumo-msg { animation: none; }
+  .lumo-fab::after { display: none; }
+  .lumo-dots i { animation: none; opacity: 0.7; }
+  .lumo-chip, .lumo-fab, .lumo-x, .lumo-send { transition: none; }
+}
+
+/* ---- the always-available chat launcher ---- */
+.lumo-launch {
+  position: fixed; z-index: 60; right: 22px; bottom: 22px; display: inline-flex; align-items: center; gap: 8px; height: 50px; padding: 0 20px 0 16px; border: 0; border-radius: 999px;
+  font: 700 0.92rem var(--font-head); color: #fff; cursor: pointer; background: linear-gradient(135deg, #3f4fb8 0%, #4a5d9a 45%, #2a8fa8 100%);
+  box-shadow: 0 12px 30px rgba(31, 42, 77, 0.36), 0 0 0 1px rgba(255, 255, 255, 0.35) inset, 0 0 24px rgba(143, 208, 224, 0.5); transition: transform 0.18s var(--ease), box-shadow 0.18s;
+  animation: lumo-pop 0.3s var(--ease);
+}
+.lumo-launch:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(31, 42, 77, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.4) inset, 0 0 30px rgba(143, 208, 224, 0.7); }
+.lumo-launch:focus-visible { outline: none; box-shadow: var(--focus), 0 12px 30px rgba(31, 42, 77, 0.36); }
+@media (max-width: 899px) { .lumo-launch { bottom: 84px; right: 14px; } } /* clear of the bottom tab bar */
+@media (max-width: 480px) { .lumo-launch { width: 52px; padding: 0; justify-content: center; } .lumo-launch-text { display: none; } }
+
+.lumo-starters { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 2px; }
+.lumo-starters .lumo-chip { flex: none; }
+@media (prefers-reduced-motion: reduce) { .lumo-launch { animation: none; transition: none; } }

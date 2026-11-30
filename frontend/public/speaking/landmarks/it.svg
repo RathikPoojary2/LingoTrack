@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4daae8" />
+      <stop offset="55%" stop-color="#a8dfff" />
+      <stop offset="100%" stop-color="#ffe2b0" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#fff6bd" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fff6bd" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#fff6bd" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="trav" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2cfa0" />
+      <stop offset="100%" stop-color="#c99762" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)" />
+  <circle cx="84" cy="68" r="64" fill="url(#glow)" />
+  <circle cx="84" cy="68" r="21" fill="#fff7c2" />
+  <g fill="#ffffff" opacity="0.85">
+    <ellipse cx="78" cy="58" rx="34" ry="12" />
+    <ellipse cx="100" cy="50" rx="22" ry="12" />
+    <ellipse cx="62" cy="56" rx="18" ry="10" />
+    <ellipse cx="305" cy="82" rx="30" ry="10" />
+    <ellipse cx="325" cy="75" rx="18" ry="10" />
+  </g>
+  <path d="M0 218 Q85 186 175 210 T340 204 L400 214 V300 H0 Z" fill="#7fb38a" />
+  <path d="M0 246 Q110 226 220 242 T400 236 V300 H0 Z" fill="#4b8559" />
+  <!-- Colosseum -->
+  <path d="M74 242 V132 Q130 118 202 120 L218 148 L256 150 L272 170 L326 176 V242 Z" fill="url(#trav)" stroke="#a87644" stroke-width="1.5" />
+  <!-- Interior shadow curve -->
+  <path d="M218 148 Q272 148 318 176 H256 Z" fill="#8f5d32" />
+  <!-- Three tiers of Roman arches -->
+  <g fill="#61422c">
+    <!-- Bottom row -->
+    <path d="M90 242 V216 A8 8 0 0 1 106 216 V242 Z" />
+    <path d="M118 242 V216 A8 8 0 0 1 134 216 V242 Z" />
+    <path d="M146 242 V216 A8 8 0 0 1 162 216 V242 Z" />
+    <path d="M174 242 V216 A8 8 0 0 1 190 216 V242 Z" />
+    <path d="M202 242 V216 A8 8 0 0 1 218 216 V242 Z" />
+    <path d="M230 242 V216 A8 8 0 0 1 246 216 V242 Z" />
+    <path d="M258 242 V216 A8 8 0 0 1 274 216 V242 Z" />
+    <path d="M286 242 V216 A8 8 0 0 1 302 216 V242 Z" />
+    <!-- Middle row -->
+    <path d="M90 202 V180 A8 8 0 0 1 106 180 V202 Z" />
+    <path d="M118 202 V180 A8 8 0 0 1 134 180 V202 Z" />
+    <path d="M146 202 V180 A8 8 0 0 1 162 180 V202 Z" />
+    <path d="M174 202 V180 A8 8 0 0 1 190 180 V202 Z" />
+    <path d="M202 202 V180 A8 8 0 0 1 218 180 V202 Z" />
+    <path d="M230 202 V180 A8 8 0 0 1 246 180 V202 Z" />
+    <path d="M258 202 V180 A8 8 0 0 1 274 180 V202 Z" />
+    <!-- Top row -->
+    <path d="M90 166 V146 A8 8 0 0 1 106 146 V166 Z" />
+    <path d="M118 166 V146 A8 8 0 0 1 134 146 V166 Z" />
+    <path d="M146 166 V146 A8 8 0 0 1 162 146 V166 Z" />
+    <path d="M174 166 V146 A8 8 0 0 1 190 146 V166 Z" />
+  </g>
+  <!-- Roman stone pines & cypress -->
+  <rect x="44" y="196" width="5" height="46" fill="#6b4423" />
+  <ellipse cx="46" cy="188" rx="22" ry="12" fill="#2e6b3f" />
+  <path d="M350 242 Q358 178 366 242 Z" fill="#235733" />
+  <rect x="0" y="242" width="400" height="58" fill="#4b8559" />
+</svg>

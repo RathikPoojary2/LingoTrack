@@ -1,0 +1,55 @@
+Not in the bundle (binary images). Optional for development:
+backend/app/services/assets/lumo.png
+frontend/design/character-collection-original.png
+frontend/public/assets/speaking/characters/hermione-granger-3d.png
+frontend/public/assets/speaking/characters/jack-sparrow-3d.png
+frontend/public/assets/speaking/characters/sherlock-holmes-3d.png
+frontend/public/assets/speaking/characters/tony-stark-3d.png
+frontend/public/speaking/history/te-1.jpg
+frontend/public/speaking/history/te-2.jpg
+frontend/public/speaking/history/te-3.jpg
+frontend/public/speaking/history/te-4.jpg
+.claude/skills/ui-ux-pro-max/SKILL.md  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/charts.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/colors.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/icons.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/landing.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/products.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/react-performance.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/stacks/astro.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/stacks/flutter.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/stacks/html-tailwind.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/stacks/jetpack-compose.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/stacks/nextjs.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/stacks/nuxt-ui.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/stacks/nuxtjs.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/stacks/react-native.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/stacks/react.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/stacks/shadcn.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/stacks/svelte.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/stacks/swiftui.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/stacks/vue.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/styles.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/typography.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/ui-reasoning.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/ux-guidelines.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/data/web-interface.csv  (optional or generated)
+.claude/skills/ui-ux-pro-max/scripts/core.py  (optional or generated)
+.claude/skills/ui-ux-pro-max/scripts/design_system.py  (optional or generated)
+.claude/skills/ui-ux-pro-max/scripts/search.py  (optional or generated)
+backend/.pytest_cache/.gitignore  (optional or generated)
+backend/.pytest_cache/CACHEDIR.TAG  (optional or generated)
+backend/.pytest_cache/README.md  (optional or generated)
+backend/.pytest_cache/v/cache/lastfailed  (optional or generated)
+backend/.pytest_cache/v/cache/nodeids  (optional or generated)
+backend/email_previews/achievement_milestone.html  (optional or generated)
+backend/email_previews/achievement_milestone.txt  (optional or generated)
+backend/email_previews/course_completed.html  (optional or generated)
+backend/email_previews/course_completed.txt  (optional or generated)
+backend/email_previews/inactivity_reminder.html  (optional or generated)
+backend/email_previews/inactivity_reminder.txt  (optional or generated)
+backend/email_previews/streak_milestone.html  (optional or generated)
+backend/email_previews/streak_milestone.txt  (optional or generated)
+backend/email_previews/welcome.html  (optional or generated)
+backend/email_previews/welcome.txt  (optional or generated)
+frontend/.env.local  (secret: type it in by hand)

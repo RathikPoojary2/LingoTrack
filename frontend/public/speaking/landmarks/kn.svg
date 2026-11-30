@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2d2a6e" />
+      <stop offset="55%" stop-color="#a4549a" />
+      <stop offset="100%" stop-color="#ffb86c" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#ffe082" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#ffe082" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#ffe082" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="palace" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde4c4" />
+      <stop offset="100%" stop-color="#e4b384" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)" />
+  <g fill="#fffbe0" opacity="0.85">
+    <circle cx="42" cy="34" r="1.5" />
+    <circle cx="96" cy="26" r="1.1" />
+    <circle cx="154" cy="42" r="1.4" />
+    <circle cx="212" cy="22" r="1.6" />
+    <circle cx="264" cy="38" r="1.2" />
+    <circle cx="350" cy="28" r="1.5" />
+    <circle cx="376" cy="62" r="1.1" />
+    <circle cx="64" cy="78" r="1.0" />
+  </g>
+  <circle cx="200" cy="145" r="105" fill="url(#glow)" />
+  <g fill="#f7c8d0" opacity="0.35">
+    <ellipse cx="78" cy="58" rx="34" ry="12" />
+    <ellipse cx="100" cy="50" rx="22" ry="12" />
+    <ellipse cx="62" cy="56" rx="18" ry="10" />
+    <ellipse cx="305" cy="82" rx="30" ry="10" />
+    <ellipse cx="325" cy="75" rx="18" ry="10" />
+  </g>
+  <!-- Chamundi hill backdrop -->
+  <path d="M0 218 Q100 175 200 198 T400 185 V255 H0 Z" fill="#463b69" opacity="0.65" />
+  <!-- Palace wings -->
+  <rect x="40" y="168" width="320" height="72" fill="url(#palace)" stroke="#c78b4b" stroke-width="1.5" />
+  <!-- Pink/red domes on side towers -->
+  <g fill="#c94b56">
+    <path d="M52 168 Q68 134 84 168 Z" />
+    <path d="M114 168 Q128 142 142 168 Z" />
+    <path d="M258 168 Q272 142 286 168 Z" />
+    <path d="M316 168 Q332 134 348 168 Z" />
+  </g>
+  <!-- Central tower & grand golden dome -->
+  <rect x="158" y="132" width="84" height="108" fill="#fff0d6" stroke="#c78b4b" stroke-width="1.5" />
+  <rect x="172" y="106" width="56" height="28" fill="#f7d5a8" />
+  <path d="M170 106 Q200 58 230 106 Z" fill="#ffd24d" stroke="#c78b22" stroke-width="1.5" />
+  <rect x="198" y="54" width="4" height="18" fill="#ffe985" />
+  <!-- Warm illuminated arches -->
+  <g fill="#ffb74d">
+    <path d="M60 240 V206 A8 8 0 0 1 76 206 V240 Z" />
+    <path d="M88 240 V206 A8 8 0 0 1 104 206 V240 Z" />
+    <path d="M116 240 V206 A8 8 0 0 1 132 206 V240 Z" />
+    <path d="M184 240 V192 A16 16 0 0 1 216 192 V240 Z" />
+    <path d="M268 240 V206 A8 8 0 0 1 284 206 V240 Z" />
+    <path d="M296 240 V206 A8 8 0 0 1 312 206 V240 Z" />
+    <path d="M324 240 V206 A8 8 0 0 1 340 206 V240 Z" />
+  </g>
+  <!-- Royal gardens -->
+  <rect x="0" y="240" width="400" height="60" fill="#2c734b" />
+  <polygon points="168,240 232,240 258,300 142,300" fill="#d9b282" />
+  <g fill="#f7c85c" opacity="0.85">
+    <circle cx="152" cy="240" r="2.5" /><circle cx="248" cy="240" r="2.5" />
+    <circle cx="130" cy="260" r="2.5" /><circle cx="270" cy="260" r="2.5" />
+  </g>
+</svg>

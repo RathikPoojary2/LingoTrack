@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff9e5e" />
+      <stop offset="55%" stop-color="#ffd27a" />
+      <stop offset="100%" stop-color="#fff1ba" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#fff6bd" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fff6bd" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#fff6bd" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="narmada" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4ea8c9" />
+      <stop offset="100%" stop-color="#28769c" />
+    </linearGradient>
+    <linearGradient id="bronze" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9c6239" />
+      <stop offset="100%" stop-color="#5c361d" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)" />
+  <circle cx="110" cy="80" r="68" fill="url(#glow)" />
+  <circle cx="110" cy="80" r="23" fill="#fff5bf" />
+  <g fill="#fff8eb" opacity="0.78">
+    <ellipse cx="78" cy="58" rx="34" ry="12" />
+    <ellipse cx="100" cy="50" rx="22" ry="12" />
+    <ellipse cx="62" cy="56" rx="18" ry="10" />
+    <ellipse cx="305" cy="82" rx="30" ry="10" />
+    <ellipse cx="325" cy="75" rx="18" ry="10" />
+  </g>
+  <!-- Satpura & Vindhya hills -->
+  <path d="M0 198 Q95 162 195 186 T400 176 V232 H0 Z" fill="#5e9670" />
+  <!-- Narmada river & Sardar Sarovar Dam wall -->
+  <rect x="275" y="188" width="125" height="24" fill="#d4cbb8" />
+  <rect x="0" y="210" width="400" height="90" fill="url(#narmada)" />
+  <!-- Sadhu Bet Island pedestal -->
+  <polygon points="154,236 246,236 266,262 134,262" fill="#639e62" />
+  <rect x="172" y="196" width="56" height="40" fill="#c79e72" />
+  <rect x="166" y="192" width="68" height="6" fill="#9c754c" />
+  <!-- Statue of Unity (Sardar Vallabhbhai Patel) -->
+  <g fill="url(#bronze)">
+    <!-- Lower dhoti / robe -->
+    <polygon points="182,192 218,192 222,126 178,126" />
+    <!-- Torso & shawl -->
+    <polygon points="174,126 226,126 232,76 168,76" />
+    <path d="M178 76 L214 140 L200 144 L170 84 Z" fill="#b87b4c" />
+    <!-- Arms at side -->
+    <rect x="166" y="78" width="10" height="62" rx="4" />
+    <rect x="224" y="78" width="10" height="62" rx="4" />
+    <!-- Neck & Head -->
+    <rect x="193" y="64" width="14" height="12" />
+    <circle cx="200" cy="54" r="12" />
+  </g>
+  <!-- Water shimmer -->
+  <g stroke="#a6ebff" stroke-width="2" stroke-linecap="round" opacity="0.65">
+    <line x1="65" y1="262" x2="115" y2="262" />
+    <line x1="286" y1="252" x2="346" y2="252" />
+    <line x1="168" y1="280" x2="232" y2="280" />
+  </g>
+</svg>

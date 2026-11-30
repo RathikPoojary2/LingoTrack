@@ -1,0 +1,28 @@
+/* Admin operations screens (Email): lists, filters, validation blocks and the sandboxed preview frame. */
+.ah-filter { display: grid; gap: 4px; font-weight: 700; font-size: 0.85rem; }
+.ah-filter select, .ah-form select, .ah-form input { min-height: 44px; padding: 6px 10px; border: 1px solid var(--edge-color); border-radius: 10px; font: inherit; background: #fff; }
+.ah-form { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+.ah-form label { display: grid; gap: 4px; font-weight: 700; font-size: 0.85rem; }
+.ah-grow { flex: 1; min-width: 220px; }
+.ah-counts { font-weight: 700; margin: 0; }
+.ah-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ah-item { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center; padding: 14px; background: #fff; border: 1px solid var(--edge-color); border-radius: 14px; }
+.ah-item h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.ah-item p { margin: 2px 0; }
+.ah-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.ah-link { background: none; border: 0; padding: 0; font: inherit; font-weight: 800; color: var(--violet-600); cursor: pointer; text-decoration: underline; text-align: left; }
+.ah-error { color: #9c2a14; font-weight: 700; }
+.ah-issues .is-critical { color: #7f1d10; }
+@media (max-width: 720px) { .ah-item { grid-template-columns: 1fr; } 
+/* ---------- admin email operations ---------- */
+.ae-facts { display: grid; gap: 8px; margin: 0; }
+.ae-facts div { display: grid; grid-template-columns: 220px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid rgba(117, 96, 217, 0.25); }
+.ae-facts dt { font-weight: 800; } .ae-facts dd { margin: 0; overflow-wrap: anywhere; }
+.ae-preview { display: grid; gap: 10px; padding: 14px; background: #fff; border: 1px solid var(--edge-color); border-radius: 14px; }
+.ae-frame { width: 100%; height: 720px; border: 1px solid var(--edge-color); border-radius: 12px; background: #eae5ff; }
+.ae-text { white-space: pre-wrap; margin: 0; padding: 12px; background: #f5f1ff; border-radius: 10px; font-size: 0.9rem; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .ae-facts div { grid-template-columns: 1fr; gap: 2px; } .ae-frame { height: 560px; } }
+
+/* Optional opt-in on the last onboarding step */
+.email-optin { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; }
+.email-optin small { display: block; margin-top: 4px; }

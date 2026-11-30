@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff8d6b" />
+      <stop offset="55%" stop-color="#ffc478" />
+      <stop offset="100%" stop-color="#fff0ba" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#fff6c2" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fff6c2" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#fff6c2" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="facade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2ca8f" />
+      <stop offset="100%" stop-color="#c9854a" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)" />
+  <circle cx="318" cy="72" r="66" fill="url(#glow)" />
+  <circle cx="318" cy="72" r="22" fill="#fff7c4" />
+  <g fill="#fff5eb" opacity="0.78">
+    <ellipse cx="78" cy="58" rx="34" ry="12" />
+    <ellipse cx="100" cy="50" rx="22" ry="12" />
+    <ellipse cx="62" cy="56" rx="18" ry="10" />
+    <ellipse cx="305" cy="82" rx="30" ry="10" />
+    <ellipse cx="325" cy="75" rx="18" ry="10" />
+  </g>
+  <path d="M0 224 Q85 192 175 216 T340 210 L400 220 V300 H0 Z" fill="#c4755d" />
+  <path d="M0 250 Q110 230 220 246 T400 240 V300 H0 Z" fill="#874f4c" />
+  <!-- Sagrada Familia -->
+  <rect x="118" y="168" width="164" height="78" fill="#d99b5d" />
+  <!-- Four iconic parabolic Nativity/Passion towers -->
+  <g fill="url(#facade)" stroke="#9e5f2c" stroke-width="1">
+    <path d="M126 172 L134 78 Q140 62 146 78 L154 172 Z" />
+    <path d="M162 172 L170 52 Q178 34 186 52 L194 172 Z" />
+    <path d="M206 172 L214 52 Q222 34 230 52 L238 172 Z" />
+    <path d="M246 172 L254 78 Q260 62 266 78 L274 172 Z" />
+  </g>
+  <!-- Central tall spire -->
+  <path d="M188 168 L196 34 L200 20 L204 34 L212 168 Z" fill="#f5d29c" stroke="#9e5f2c" stroke-width="1" />
+  <!-- Pinnacle crosses/stars -->
+  <g fill="#ffe178">
+    <circle cx="140" cy="64" r="4" /><circle cx="178" cy="36" r="4.5" />
+    <circle cx="222" cy="36" r="4.5" /><circle cx="260" cy="64" r="4" />
+    <circle cx="200" cy="18" r="5" />
+  </g>
+  <!-- Tower louvers/windows -->
+  <g fill="#6b3e24" opacity="0.7">
+    <rect x="137" y="96" width="6" height="44" rx="3" />
+    <rect x="175" y="74" width="6" height="64" rx="3" />
+    <rect x="219" y="74" width="6" height="64" rx="3" />
+    <rect x="257" y="96" width="6" height="44" rx="3" />
+  </g>
+  <!-- Facade portals & rose window -->
+  <circle cx="200" cy="182" r="14" fill="#ffe08a" stroke="#854b20" stroke-width="2" />
+  <path d="M150 246 V210 A12 12 0 0 1 174 210 V246 Z" fill="#6b3e24" />
+  <path d="M186 246 V204 A14 14 0 0 1 214 204 V246 Z" fill="#522d18" />
+  <path d="M226 246 V210 A12 12 0 0 1 250 210 V246 Z" fill="#6b3e24" />
+  <!-- Plaza & Mediterranean cypresses -->
+  <rect x="0" y="246" width="400" height="54" fill="#578c5a" />
+  <path d="M62 246 Q68 186 74 246 Z M84 246 Q90 198 96 246 Z M308 246 Q314 198 320 246 Z M330 246 Q336 186 342 246 Z" fill="#295939" />
+</svg>

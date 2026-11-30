@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4cc2d9" />
+      <stop offset="55%" stop-color="#aee8e0" />
+      <stop offset="100%" stop-color="#f4ffe0" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#fff6bd" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fff6bd" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#fff6bd" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="brahma" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4cb5cc" />
+      <stop offset="100%" stop-color="#28849c" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)" />
+  <circle cx="94" cy="74" r="64" fill="url(#glow)" />
+  <circle cx="94" cy="74" r="22" fill="#fff7c2" />
+  <g fill="#ffffff" opacity="0.85">
+    <ellipse cx="78" cy="58" rx="34" ry="12" />
+    <ellipse cx="100" cy="50" rx="22" ry="12" />
+    <ellipse cx="62" cy="56" rx="18" ry="10" />
+    <ellipse cx="305" cy="82" rx="30" ry="10" />
+    <ellipse cx="325" cy="75" rx="18" ry="10" />
+  </g>
+  <g fill="none" stroke="#2e665e" stroke-width="1.8" stroke-linecap="round" opacity="0.6">
+    <path d="M120 74q5-6 10 0q5-6 10 0" />
+    <path d="M148 62q4-5 8 0q4-5 8 0" />
+  </g>
+  <!-- Misty Eastern Himalayan foothills -->
+  <path d="M0 176 Q105 138 215 162 T400 148 V206 H0 Z" fill="#63ab8f" />
+  <!-- Brahmaputra River -->
+  <rect x="0" y="188" width="400" height="38" fill="url(#brahma)" />
+  <!-- Lush Kaziranga grasslands -->
+  <path d="M0 214 Q120 198 240 214 T400 206 V300 H0 Z" fill="#4aa65b" />
+  <path d="M0 250 Q160 234 400 248 V300 H0 Z" fill="#2d8042" />
+  <!-- Traditional Assamese thatched pavilion (Namghar / Chang-ghar) -->
+  <rect x="274" y="196" width="70" height="28" fill="#8f5c34" />
+  <rect x="282" y="202" width="54" height="20" fill="#f7eed8" />
+  <polygon points="264,196 309,166 354,196" fill="#c98e42" stroke="#7d511e" stroke-width="1.5" />
+  <!-- Iconic One-Horned Indian Rhinoceros silhouette & shading -->
+  <g transform="translate(95,198)">
+    <ellipse cx="48" cy="30" rx="34" ry="20" fill="#5e6770" />
+    <ellipse cx="22" cy="24" rx="16" ry="12" fill="#5e6770" />
+    <!-- Horn & ears -->
+    <polygon points="8,18 2,6 15,15" fill="#d9cfb8" />
+    <ellipse cx="28" cy="11" rx="3" ry="6" fill="#464d54" />
+    <!-- Armored skin folds -->
+    <path d="M36 16 Q32 30 38 44 M62 14 Q58 30 64 44" stroke="#3c434a" stroke-width="2.5" fill="none" />
+    <!-- Legs -->
+    <rect x="22" y="42" width="10" height="20" rx="3" fill="#4e565e" />
+    <rect x="38" y="44" width="10" height="18" rx="3" fill="#4e565e" />
+    <rect x="58" y="44" width="10" height="18" rx="3" fill="#4e565e" />
+    <rect x="70" y="42" width="10" height="20" rx="3" fill="#4e565e" />
+  </g>
+  <!-- Tall Kaziranga elephant grass tufts -->
+  <g stroke="#1b592c" stroke-width="2.2" stroke-linecap="round">
+    <path d="M24 282 L18 242 M28 282 L30 238 M32 282 L40 246" />
+    <path d="M358 286 L350 246 M364 286 L366 242 M370 286 L378 248" />
+  </g>
+</svg>

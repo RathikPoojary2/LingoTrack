@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#54479c" />
+      <stop offset="55%" stop-color="#d4739d" />
+      <stop offset="100%" stop-color="#ffc29e" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#ffe8a3" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#ffe8a3" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#ffe8a3" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="iron" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5c4a6b" />
+      <stop offset="100%" stop-color="#2f2440" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)" />
+  <g fill="#fffbe0" opacity="0.85">
+    <circle cx="42" cy="34" r="1.5" />
+    <circle cx="96" cy="26" r="1.1" />
+    <circle cx="154" cy="42" r="1.4" />
+    <circle cx="212" cy="22" r="1.6" />
+    <circle cx="264" cy="38" r="1.2" />
+    <circle cx="350" cy="28" r="1.5" />
+    <circle cx="376" cy="62" r="1.1" />
+    <circle cx="64" cy="78" r="1.0" />
+  </g>
+  <circle cx="290" cy="84" r="68" fill="url(#glow)" />
+  <circle cx="290" cy="84" r="22" fill="#ffe9a6" />
+  <g fill="#ffd9e6" opacity="0.45">
+    <ellipse cx="78" cy="58" rx="34" ry="12" />
+    <ellipse cx="100" cy="50" rx="22" ry="12" />
+    <ellipse cx="62" cy="56" rx="18" ry="10" />
+    <ellipse cx="305" cy="82" rx="30" ry="10" />
+    <ellipse cx="325" cy="75" rx="18" ry="10" />
+  </g>
+  <!-- Paris rooftops silhouette -->
+  <path d="M0 236 H48 V206 H88 V236 H118 V212 H152 V236 H252 V210 H294 V236 H338 V202 H400 V250 H0 Z" fill="#463761" opacity="0.65" />
+  <!-- Eiffel Tower -->
+  <path d="M196 30 L204 30 L212 130 L236 190 L264 242 L238 242 Q220 210 200 210 Q180 210 162 242 L136 242 L164 190 L188 130 Z" fill="url(#iron)" />
+  <!-- Cutout sky spaces inside tower -->
+  <polygon points="196,68 204,68 206,126 194,126" fill="#be759e" opacity="0.65" />
+  <polygon points="186,142 214,142 222,184 178,184" fill="#d9899d" opacity="0.65" />
+  <!-- Observation decks -->
+  <rect x="176" y="130" width="48" height="7" rx="2" fill="#3a2c4f" />
+  <rect x="160" y="186" width="80" height="8" rx="2" fill="#3a2c4f" />
+  <rect x="198" y="16" width="4" height="16" fill="#ffd97d" />
+  <!-- Warm glowing lights on tower -->
+  <g fill="#ffe28a" opacity="0.85">
+    <circle cx="200" cy="18" r="3" />
+    <circle cx="182" cy="189" r="1.5" /><circle cx="200" cy="189" r="1.5" /><circle cx="218" cy="189" r="1.5" />
+  </g>
+  <!-- Champ de Mars & Seine trees -->
+  <rect x="0" y="242" width="400" height="58" fill="#2d4c4c" />
+  <polygon points="168,242 232,242 260,300 140,300" fill="#4d7a64" />
+  <g fill="#1d3838">
+    <circle cx="42" cy="238" r="24" /><circle cx="76" cy="242" r="18" />
+    <circle cx="358" cy="238" r="24" /><circle cx="324" cy="242" r="18" />
+  </g>
+</svg>

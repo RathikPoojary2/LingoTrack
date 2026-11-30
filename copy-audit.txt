@@ -1,0 +1,532 @@
+LINGOTRACK COPY AUDIT (read-only; .env contents never opened)
+Skipped: venv, node_modules, dist, __pycache__, .git
+
+======================================================================
+1. FOLDER TREE (path, bytes)
+======================================================================
+backend/
+  .env  1539
+  README.md  0  EMPTY
+  requirements-dev.txt  48
+  requirements.txt  221
+  alembic/
+    env.py  1586
+  app/
+    __init__.py  0  EMPTY
+    cli.py  4727
+    cli_email.py  6268
+    cli_history.py  6446
+    main.py  4976
+    api/
+      __init__.py  0  EMPTY
+      achievements.py  760
+      admin_analytics.py  783
+      admin_content.py  4485
+      admin_email.py  5374
+      admin_history.py  6572
+      admin_languages.py  1117
+      admin_questions.py  2239
+      admin_users.py  1543
+      auth.py  4042
+      courses.py  1523
+      dashboard.py  667
+      deps.py  2087
+      email_prefs.py  1577
+      email_public.py  3259
+      history.py  1536
+      languages.py  671
+      onboarding.py  1877
+      practice.py  1381
+      progress.py  3582
+      revision.py  798
+      settings.py  1641
+      speaking.py  2793
+      translations.py  1090
+      units.py  1123
+    core/
+      __init__.py  0  EMPTY
+      config.py  11863
+      errors.py  1133
+      security.py  1132
+    db/
+      __init__.py  0  EMPTY
+      base.py  532
+      session.py  1097
+      upsert.py  898
+    models/
+      __init__.py  0  EMPTY
+      achievement.py  1860
+      course.py  4139
+      email.py  5666
+      history.py  11028
+      language.py  1385
+      learning_settings.py  2449
+      progress.py  7906
+      question.py  4495
+      translation.py  1431
+      user.py  1931
+      vocabulary.py  2824
+    schemas/
+      __init__.py  0  EMPTY
+      achievements.py  1041
+      admin.py  13295
+      auth.py  871
+      content.py  2564
+      dashboard.py  1782
+      email.py  2606
+      history.py  8354
+      language.py  453
+      onboarding.py  2053
+      practice.py  857
+      progress.py  4281
+      revision.py  821
+      settings.py  1272
+      speaking.py  4924
+      translations.py  1246
+    seed/
+      __init__.py  0  EMPTY
+      achievements_data.py  2021
+      content.py  11756
+      content_builder.py  10722
+      content_data.py  17190
+      content_data_langs.py  467
+      content_data_more.py  41916
+      content_en.py  27410
+      content_es.py  14700
+      content_fr.py  14874
+      content_it.py  14839
+      content_ja.py  17629
+      history_sources_de.json  6653
+    services/
+      __init__.py  0  EMPTY
+      achievements.py  6901
+      admin_analytics.py  8885
+      admin_content.py  11491
+      admin_languages.py  4279
+      admin_questions.py  9467
+      admin_users.py  5933
+      answers.py  3772
+      content.py  8991
+      dashboard.py  6566
+      email_events.py  4353
+      email_provider.py  5811
+      email_service.py  17847
+      email_smtp.py  7822
+      email_templates.py  18925
+      email_tokens.py  2408
+      email_triggers.py  7434
+      email_webhooks.py  1542
+      google_auth.py  1944
+      mastery.py  5376
+      meanings.py  732
+      onboarding.py  3032
+      practice.py  5997
+      progress.py  12574
+      question_rules.py  5502
+      revision.py  7086
+      speaking.py  8457
+      speaking_feedback.py  12975
+      speaking_languages.py  3751
+      speaking_provider.py  4027
+      speaking_scenarios.py  6548
+      submissions.py  13096
+      translation_provider.py  2818
+      translations.py  7602
+      ui_strings.py  3079
+frontend/
+  .env.example  212
+  .env.local  126
+  .gitignore  54
+  DESIGN.md  0  EMPTY
+  README.md  0  EMPTY
+  eslint.config.js  561
+  index.html  596
+  package-lock.json  165725
+  package.json  1830
+  tsconfig.app.json  670
+  tsconfig.json  119
+  tsconfig.node.json  436
+  vite.config.ts  674
+  e2e/
+    README.md  0  EMPTY
+    answers.json  331185
+    api-solver.mjs  2588
+    backend_local.py  2981
+    export_answers.py  2442
+    languages.mjs  7099
+    public.mjs  9597
+    shot-admin.mjs  1786
+    shot-app.mjs  2243
+    shot-expiry.mjs  796
+    shot-speaking.mjs  1251
+    shot-world.mjs  1322
+    shot.mjs  1183
+    signed-in.mjs  46676
+    speaking-live.mjs  5473
+    world-3d.mjs  11603
+  public/
+    favicon.svg  238
+    email/
+      lumo.png  0  EMPTY
+    speaking/
+      history/
+        credits.json  0  EMPTY
+        de-1.jpg  0  EMPTY
+        de-2.jpg  0  EMPTY
+        de-3.jpg  0  EMPTY
+        de-4.jpg  0  EMPTY
+        en-1.jpg  0  EMPTY
+        en-2.jpg  0  EMPTY
+        en-3.jpg  0  EMPTY
+        en-4.jpg  0  EMPTY
+        es-1.jpg  0  EMPTY
+        es-2.jpg  0  EMPTY
+        es-3.jpg  0  EMPTY
+        es-4.jpg  0  EMPTY
+        fr-1.jpg  0  EMPTY
+        fr-2.jpg  0  EMPTY
+        fr-3.jpg  0  EMPTY
+        fr-4.jpg  0  EMPTY
+        hi-1.jpg  0  EMPTY
+        hi-2.jpg  0  EMPTY
+        hi-3.jpg  0  EMPTY
+        hi-4.jpg  0  EMPTY
+        it-1.jpg  0  EMPTY
+        it-2.jpg  0  EMPTY
+        it-3.jpg  0  EMPTY
+        it-4.jpg  0  EMPTY
+        ja-1.jpg  0  EMPTY
+        ja-2.jpg  0  EMPTY
+        ja-3.jpg  0  EMPTY
+        ja-4.jpg  0  EMPTY
+        kn-1.jpg  0  EMPTY
+        kn-2.jpg  0  EMPTY
+        kn-3.jpg  0  EMPTY
+        kn-4.jpg  0  EMPTY
+        ta-1.jpg  0  EMPTY
+        ta-2.jpg  0  EMPTY
+        ta-3.jpg  0  EMPTY
+        ta-4.jpg  0  EMPTY
+      landmarks/
+        credits.json  0  EMPTY
+        de.jpg  0  EMPTY
+        en.jpg  0  EMPTY
+        es.jpg  0  EMPTY
+        fr.jpg  0  EMPTY
+        hi.jpg  0  EMPTY
+        it.jpg  0  EMPTY
+        ja.jpg  0  EMPTY
+        kn.jpg  0  EMPTY
+        ta.jpg  0  EMPTY
+        te.jpg  0  EMPTY
+  src/
+    App.tsx  7595
+    config.ts  286
+    main.tsx  452
+    api/
+      client.ts  4029
+      endpoints.ts  6824
+      types.ts  16018
+    auth/
+      GoogleSignIn.tsx  3970
+      auth.tsx  2986
+      guards.tsx  2813
+    features/
+      admin/
+        AdminAnalytics.tsx  4909
+        AdminCharts.tsx  3988
+        AdminContent.tsx  7543
+        AdminEmail.tsx  9749
+        AdminForms.tsx  8179
+        AdminLanguages.tsx  6313
+        AdminLayout.tsx  3696
+        AdminMisc.tsx  3313
+        AdminOverview.tsx  11794
+        AdminQuestions.tsx  9854
+        AdminUnits.tsx  5851
+        AdminUsers.tsx  7181
+        AdminVocabulary.tsx  4729
+        BarChart.tsx  1811
+        adminData.ts  3160
+        flags.tsx  32
+      app/
+        AchievementIcon.tsx  842
+        AchievementReveal.tsx  2657
+        Achievements.tsx  2350
+        AppLayout.tsx  3734
+        Dashboard.tsx  7317
+        EmailPreferences.tsx  3045
+        Hud.tsx  1626
+        Languages.tsx  3092
+        Practice.tsx  5170
+        Revision.tsx  4974
+        Settings.tsx  4490
+        Vocabulary.tsx  6251
+        WorldMap.tsx  12637
+        achievementWatch.ts  2608
+      exercises/
+        ChoiceDeck.tsx  4120
+        MatchingBoard.tsx  8361
+        QuestionInput.tsx  5649
+        QuestionRunner.tsx  9090
+        SessionSummary.tsx  1498
+        SpeakButton.tsx  960
+        TileBuilder.tsx  7093
+        helpers.ts  1868
+      landing/
+        AdventureMapPreview.tsx  4089
+        LandingPage.tsx  8966
+        LanguagePreview.tsx  3844
+        LoginPage.tsx  3415
+        SampleLesson.tsx  4785
+        UnsubscribePage.tsx  2244
+      learn/
+        LearnPath.tsx  7143
+        LessonPlayer.tsx  20956
+        UnitOverview.tsx  4559
+      onboarding/
+        LanguagePicker.tsx  2788
+        Onboarding.tsx  6178
+      shared/
+        useLearningLanguage.ts  421
+        useSectionScene.ts  840
+      speaking/
+        AdventureScene.tsx  7342
+        LanguageCards.tsx  7889
+        SpeakDrill.tsx  11394
+        SpeakSummary.tsx  5642
+        Speaking.tsx  25756
+        historyImages.ts  11007
+        landmarks.ts  3314
+        languageHistory.ts  8593
+        liveSession.ts  11048
+        phrase.ts  2083
+        speech.ts  3466
+    i18n/
+      i18n.tsx  4557
+      visitor.tsx  999
+      locales/
+        en.ts  30399
+        hi.ts  52685
+    sound/
+      sound.tsx  3153
+    styles/
+      admin-ops.css  2428
+      admin.css  14931
+      fantasy.css  19416
+      game.css  32995
+      pages.css  9885
+      speaking.css  26175
+      tokens.css  6304
+      ui.css  11058
+    test/
+      admin-forms.test.ts  0  EMPTY
+      admin-portal.test.ts  0  EMPTY
+      api-client.test.ts  0  EMPTY
+      auth-guards.test.ts  0  EMPTY
+      email.test.ts  0  EMPTY
+      exercises.test.ts  0  EMPTY
+      hindi-ui.test.ts  0  EMPTY
+      i18n.test.ts  0  EMPTY
+      landing-sample.test.ts  0  EMPTY
+      lesson-flow.test.ts  0  EMPTY
+      misc.test.ts  0  EMPTY
+      phrase.test.ts  0  EMPTY
+      roles.test.ts  0  EMPTY
+      setup.ts  524
+      speak-drill.test.ts  0  EMPTY
+      speaking-live.test.ts  0  EMPTY
+      speaking-page.test.ts  0  EMPTY
+      threed.test.ts  0  EMPTY
+      utils.tsx  2775
+      world-layout.test.ts  0  EMPTY
+      world.test.ts  0  EMPTY
+    ui/
+      CloudShader.tsx  11227
+      Logo.tsx  337
+      Mascot.tsx  11960
+      SoundToggle.tsx  628
+      Waveform.tsx  1917
+      flags.tsx  5567
+      primitives.tsx  7807
+      scenes.tsx  4606
+      worlds.tsx  24542
+      three/
+        Lumo3D.tsx  4079
+        Showcase3D.tsx  2783
+        graphics.ts  1603
+        scenes3d.tsx  3222
+        world/
+          Kingdom3D.tsx  5598
+          Portal.tsx  5020
+          World3D.tsx  7869
+          layout.ts  3555
+          scenery.tsx  14580
+.claude/
+  languages.md  2384
+
+======================================================================
+2. COUNTS
+======================================================================
+backend/alembic/versions: 0 files
+backend/tests: 0 files
+backend/app by subfolder:
+  api: 25
+  models: 12
+  schemas: 16
+  services: 35
+  seed: 13
+  core: 4
+  db: 4
+  (app root): 5
+  total under backend/app: 114
+frontend/src by subfolder:
+  (src root): 3
+  api: 3
+  auth: 3
+  features/admin: 16
+  features/app: 14
+  features/exercises: 8
+  features/landing: 6
+  features/learn: 3
+  features/onboarding: 2
+  features/shared: 2
+  features/speaking: 11
+  i18n: 2
+  i18n/locales: 2
+  sound: 1
+  styles: 8
+  test: 21
+  ui: 9
+  ui/three: 4
+  ui/three/world: 5
+  total under frontend/src: 123
+
+Total EMPTY (0 byte) files: 80 of 322
+  backend/README.md
+  backend/app/__init__.py
+  backend/app/api/__init__.py
+  backend/app/core/__init__.py
+  backend/app/db/__init__.py
+  backend/app/models/__init__.py
+  backend/app/schemas/__init__.py
+  backend/app/seed/__init__.py
+  backend/app/services/__init__.py
+  frontend/DESIGN.md
+  frontend/README.md
+  frontend/e2e/README.md
+  frontend/public/email/lumo.png
+  frontend/public/speaking/history/credits.json
+  frontend/public/speaking/history/de-1.jpg
+  frontend/public/speaking/history/de-2.jpg
+  frontend/public/speaking/history/de-3.jpg
+  frontend/public/speaking/history/de-4.jpg
+  frontend/public/speaking/history/en-1.jpg
+  frontend/public/speaking/history/en-2.jpg
+  frontend/public/speaking/history/en-3.jpg
+  frontend/public/speaking/history/en-4.jpg
+  frontend/public/speaking/history/es-1.jpg
+  frontend/public/speaking/history/es-2.jpg
+  frontend/public/speaking/history/es-3.jpg
+  frontend/public/speaking/history/es-4.jpg
+  frontend/public/speaking/history/fr-1.jpg
+  frontend/public/speaking/history/fr-2.jpg
+  frontend/public/speaking/history/fr-3.jpg
+  frontend/public/speaking/history/fr-4.jpg
+  frontend/public/speaking/history/hi-1.jpg
+  frontend/public/speaking/history/hi-2.jpg
+  frontend/public/speaking/history/hi-3.jpg
+  frontend/public/speaking/history/hi-4.jpg
+  frontend/public/speaking/history/it-1.jpg
+  frontend/public/speaking/history/it-2.jpg
+  frontend/public/speaking/history/it-3.jpg
+  frontend/public/speaking/history/it-4.jpg
+  frontend/public/speaking/history/ja-1.jpg
+  frontend/public/speaking/history/ja-2.jpg
+  frontend/public/speaking/history/ja-3.jpg
+  frontend/public/speaking/history/ja-4.jpg
+  frontend/public/speaking/history/kn-1.jpg
+  frontend/public/speaking/history/kn-2.jpg
+  frontend/public/speaking/history/kn-3.jpg
+  frontend/public/speaking/history/kn-4.jpg
+  frontend/public/speaking/history/ta-1.jpg
+  frontend/public/speaking/history/ta-2.jpg
+  frontend/public/speaking/history/ta-3.jpg
+  frontend/public/speaking/history/ta-4.jpg
+  frontend/public/speaking/landmarks/credits.json
+  frontend/public/speaking/landmarks/de.jpg
+  frontend/public/speaking/landmarks/en.jpg
+  frontend/public/speaking/landmarks/es.jpg
+  frontend/public/speaking/landmarks/fr.jpg
+  frontend/public/speaking/landmarks/hi.jpg
+  frontend/public/speaking/landmarks/it.jpg
+  frontend/public/speaking/landmarks/ja.jpg
+  frontend/public/speaking/landmarks/kn.jpg
+  frontend/public/speaking/landmarks/ta.jpg
+  frontend/public/speaking/landmarks/te.jpg
+  frontend/src/test/admin-forms.test.ts
+  frontend/src/test/admin-portal.test.ts
+  frontend/src/test/api-client.test.ts
+  frontend/src/test/auth-guards.test.ts
+  frontend/src/test/email.test.ts
+  frontend/src/test/exercises.test.ts
+  frontend/src/test/hindi-ui.test.ts
+  frontend/src/test/i18n.test.ts
+  frontend/src/test/landing-sample.test.ts
+  frontend/src/test/lesson-flow.test.ts
+  frontend/src/test/misc.test.ts
+  frontend/src/test/phrase.test.ts
+  frontend/src/test/roles.test.ts
+  frontend/src/test/speak-drill.test.ts
+  frontend/src/test/speaking-live.test.ts
+  frontend/src/test/speaking-page.test.ts
+  frontend/src/test/threed.test.ts
+  frontend/src/test/world-layout.test.ts
+  frontend/src/test/world.test.ts
+
+======================================================================
+3. MUST-EXIST CHECK
+======================================================================
+MISSING  backend/alembic.ini
+EXISTS  backend/alembic/env.py  (1586 bytes)
+EXISTS  backend/requirements.txt  (221 bytes)
+EXISTS  backend/requirements-dev.txt  (48 bytes)
+MISSING  backend/.env.example
+EXISTS  backend/app/main.py  (4976 bytes)
+EXISTS  backend/app/services/onboarding.py  (3032 bytes)
+EXISTS  backend/app/services/speaking_languages.py  (3751 bytes)
+MISSING  backend/app/services/speaking_agents.py
+MISSING  backend/app/services/history_agents.py
+EXISTS  backend/app/services/translation_provider.py  (2818 bytes)
+EXISTS  backend/app/seed/content.py  (11756 bytes)
+MISSING  backend/tests/conftest.py
+EXISTS  frontend/package.json  (1830 bytes)
+EXISTS  frontend/src/main.tsx  (452 bytes)
+EXISTS  frontend/src/App.tsx  (7595 bytes)
+EXISTS  frontend/src/features/speaking/Speaking.tsx  (25756 bytes)
+MISSING  frontend/src/features/speaking/Adventure.tsx
+MISSING  frontend/src/styles/sky-kingdom.css
+MISSING  .claude/CLAUDE.md
+backend/.env exists: yes
+frontend/.env exists: no
+
+======================================================================
+4. ALEMBIC MIGRATION CHAIN
+======================================================================
+backend/alembic/versions does not exist
+
+======================================================================
+5. SUMMARY
+======================================================================
+Missing must-exist paths: backend/alembic.ini, backend/.env.example, backend/app/services/speaking_agents.py, backend/app/services/history_agents.py, backend/tests/conftest.py, frontend/src/features/speaking/Adventure.tsx, frontend/src/styles/sky-kingdom.css, .claude/CLAUDE.md
+Empty must-exist paths: none
+Empty files overall: 80 (backend: 9, frontend: 71, .claude: 0)
+Imported app modules that do not exist on disk:
+  app.services.history_agents (imported 1x)
+  app.services.history_episodes (imported 2x)
+  app.services.history_ingest (imported 2x)
+  app.services.history_llm (imported 1x)
+  app.services.history_retrieval (imported 2x)
+Possibly truncated files (heuristic):
+  frontend/e2e/shot-speaking.mjs: no trailing newline (last line: '    ')
+  frontend/src/styles/admin-ops.css: unbalanced braces (28 open / 27 close)

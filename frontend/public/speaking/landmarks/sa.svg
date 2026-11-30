@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff9f5e" />
+      <stop offset="55%" stop-color="#ffd480" />
+      <stop offset="100%" stop-color="#fff3c4" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#fff6bd" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fff6bd" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#fff6bd" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="stream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5ac4e0" />
+      <stop offset="100%" stop-color="#2f89ad" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)" />
+  <circle cx="200" cy="128" r="88" fill="url(#glow)" />
+  <circle cx="200" cy="128" r="28" fill="#fff7c4" />
+  <g fill="#fff9eb" opacity="0.8">
+    <ellipse cx="78" cy="58" rx="34" ry="12" />
+    <ellipse cx="100" cy="50" rx="22" ry="12" />
+    <ellipse cx="62" cy="56" rx="18" ry="10" />
+    <ellipse cx="305" cy="82" rx="30" ry="10" />
+    <ellipse cx="325" cy="75" rx="18" ry="10" />
+  </g>
+  <g fill="none" stroke="#85523b" stroke-width="1.8" stroke-linecap="round" opacity="0.6">
+    <path d="M120 74q5-6 10 0q5-6 10 0" />
+    <path d="M148 62q4-5 8 0q4-5 8 0" />
+  </g>
+  <!-- Distant sacred Himalayan peaks -->
+  <polygon points="0,192 75,126 150,192" fill="#8ca2bf" opacity="0.65" />
+  <polygon points="240,192 320,120 400,192" fill="#8ca2bf" opacity="0.65" />
+  <path d="M0 198 Q100 176 200 192 T400 184 V236 H0 Z" fill="#5da65d" />
+  <!-- Sacred river -->
+  <path d="M0 240 Q120 226 240 242 T400 234 V300 H0 Z" fill="url(#stream)" />
+  <path d="M0 248 Q160 226 280 258 L0 296 Z" fill="#46914a" />
+  <!-- Ancient Gurukul thatched ashram pavilion -->
+  <rect x="136" y="218" width="128" height="10" fill="#c79e6b" />
+  <rect x="148" y="176" width="104" height="42" fill="#fff0d4" />
+  <!-- Wooden pillars -->
+  <g fill="#7d4a26">
+    <rect x="146" y="176" width="7" height="42" />
+    <rect x="178" y="176" width="7" height="42" />
+    <rect x="215" y="176" width="7" height="42" />
+    <rect x="247" y="176" width="7" height="42" />
+  </g>
+  <!-- Double-tiered curved thatched roof -->
+  <path d="M128 178 Q200 132 272 178 Z" fill="#d9943b" stroke="#8c5718" stroke-width="1.5" />
+  <path d="M162 152 Q200 124 238 152 Z" fill="#e6a84c" stroke="#8c5718" stroke-width="1.5" />
+  <circle cx="200" cy="130" r="4" fill="#ffd84d" />
+  <!-- Banyan tree on left -->
+  <rect x="52" y="168" width="16" height="72" fill="#6b4122" />
+  <g stroke="#6b4122" stroke-width="2">
+    <line x1="38" y1="168" x2="38" y2="232" /><line x1="78" y1="168" x2="78" y2="232" />
+  </g>
+  <g fill="#2b753f">
+    <circle cx="58" cy="144" r="34" /><circle cx="32" cy="156" r="24" /><circle cx="86" cy="156" r="24" />
+  </g>
+  <g fill="#429e57">
+    <circle cx="58" cy="136" r="22" /><circle cx="36" cy="150" r="15" />
+  </g>
+</svg>

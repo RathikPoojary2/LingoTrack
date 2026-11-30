@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4ea8de" />
+      <stop offset="55%" stop-color="#9edbfa" />
+      <stop offset="100%" stop-color="#ffe4b5" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#fff5c0" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fff5c0" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#fff5c0" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff4dc" />
+      <stop offset="100%" stop-color="#e6cfa8" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)" />
+  <circle cx="84" cy="70" r="64" fill="url(#glow)" />
+  <circle cx="84" cy="70" r="21" fill="#fff5bf" />
+  <g fill="#ffffff" opacity="0.88">
+    <ellipse cx="78" cy="58" rx="34" ry="12" />
+    <ellipse cx="100" cy="50" rx="22" ry="12" />
+    <ellipse cx="62" cy="56" rx="18" ry="10" />
+    <ellipse cx="305" cy="82" rx="30" ry="10" />
+    <ellipse cx="325" cy="75" rx="18" ry="10" />
+  </g>
+  <path d="M0 218 Q85 186 175 210 T340 204 L400 214 V300 H0 Z" fill="#8ec5b5" />
+  <path d="M0 248 Q110 228 220 244 T400 238 V300 H0 Z" fill="#56a087" />
+  <!-- Old city bazaar silhouettes -->
+  <rect x="26" y="208" width="66" height="36" fill="#d8b98e" rx="2" />
+  <rect x="308" y="206" width="66" height="38" fill="#d8b98e" rx="2" />
+  <!-- Charminar base building -->
+  <rect x="120" y="128" width="160" height="114" fill="url(#wall)" stroke="#bfa47c" stroke-width="1.5" />
+  <!-- Grand central arch -->
+  <path d="M168 242 V180 Q200 144 232 180 V242 Z" fill="#596b85" />
+  <path d="M174 242 V183 Q200 152 226 183 V242 Z" fill="#9bc2db" opacity="0.55" />
+  <!-- Upper gallery arcades -->
+  <g fill="#7b6852">
+    <rect x="136" y="138" width="12" height="16" rx="6" />
+    <rect x="156" y="138" width="12" height="16" rx="6" />
+    <rect x="176" y="138" width="12" height="16" rx="6" />
+    <rect x="196" y="138" width="12" height="16" rx="6" />
+    <rect x="216" y="138" width="12" height="16" rx="6" />
+    <rect x="236" y="138" width="12" height="16" rx="6" />
+    <rect x="256" y="138" width="12" height="16" rx="6" />
+  </g>
+  <!-- Four towering minarets (front two + slightly inset back two) -->
+  <g fill="#f4e2c2" stroke="#bfa47c" stroke-width="1">
+    <rect x="132" y="70" width="14" height="60" />
+    <rect x="254" y="70" width="14" height="60" />
+    <rect x="108" y="64" width="22" height="178" />
+    <rect x="270" y="64" width="22" height="178" />
+  </g>
+  <!-- Minaret balconies & lotus domes -->
+  <g fill="#d5b88b">
+    <rect x="104" y="126" width="30" height="6" rx="2" />
+    <rect x="104" y="96" width="30" height="6" rx="2" />
+    <rect x="266" y="126" width="30" height="6" rx="2" />
+    <rect x="266" y="96" width="30" height="6" rx="2" />
+    <rect x="129" y="96" width="20" height="5" rx="2" />
+    <rect x="251" y="96" width="20" height="5" rx="2" />
+  </g>
+  <g fill="#fff8e8" stroke="#bfa47c" stroke-width="1">
+    <path d="M107 64 Q119 36 131 64 Z" />
+    <path d="M269 64 Q281 36 293 64 Z" />
+    <path d="M132 70 Q139 50 146 70 Z" />
+    <path d="M254 70 Q261 50 268 70 Z" />
+  </g>
+  <g fill="#e8b84b">
+    <rect x="118" y="34" width="2" height="12" />
+    <rect x="280" y="34" width="2" height="12" />
+  </g>
+  <rect x="0" y="242" width="400" height="58" fill="#56a087" />
+  <polygon points="150,242 250,242 280,300 120,300" fill="#e8cfb0" />
+</svg>

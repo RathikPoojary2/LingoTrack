@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffb0b8" />
+      <stop offset="55%" stop-color="#ffd4b8" />
+      <stop offset="100%" stop-color="#fff3d6" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#fff6bd" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fff6bd" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#fff6bd" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="fuji" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6482b5" />
+      <stop offset="100%" stop-color="#3d5480" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)" />
+  <circle cx="110" cy="84" r="62" fill="url(#glow)" />
+  <circle cx="110" cy="84" r="22" fill="#ff7369" opacity="0.85" />
+  <g fill="#ffffff" opacity="0.78">
+    <ellipse cx="78" cy="58" rx="34" ry="12" />
+    <ellipse cx="100" cy="50" rx="22" ry="12" />
+    <ellipse cx="62" cy="56" rx="18" ry="10" />
+    <ellipse cx="305" cy="82" rx="30" ry="10" />
+    <ellipse cx="325" cy="75" rx="18" ry="10" />
+  </g>
+  <!-- Mount Fuji -->
+  <polygon points="105,236 226,104 258,104 385,236" fill="url(#fuji)" />
+  <polygon points="196,136 226,104 258,104 288,136 270,130 256,142 242,128 228,142 214,129" fill="#ffffff" />
+  <path d="M0 214 Q85 182 175 206 T340 200 L400 210 V300 H0 Z" fill="#a889a8" />
+  <path d="M0 244 Q110 224 220 240 T400 234 V300 H0 Z" fill="#576e57" />
+  <!-- Chureito Pagoda (5-tier vermilion pagoda) -->
+  <g>
+    <rect x="108" y="210" width="44" height="32" fill="#e6483e" />
+    <polygon points="90,210 130,196 170,210" fill="#2a3548" />
+    <rect x="112" y="182" width="36" height="16" fill="#e6483e" />
+    <polygon points="96,182 130,168 164,182" fill="#2a3548" />
+    <rect x="116" y="156" width="28" height="14" fill="#e6483e" />
+    <polygon points="102,156 130,142 158,156" fill="#2a3548" />
+    <rect x="120" y="130" width="20" height="14" fill="#e6483e" />
+    <polygon points="108,130 130,118 152,130" fill="#2a3548" />
+    <rect x="123" y="106" width="14" height="12" fill="#e6483e" />
+    <polygon points="113,106 130,94 147,106" fill="#2a3548" />
+    <rect x="128.5" y="74" width="3" height="22" fill="#e6b84b" />
+  </g>
+  <!-- Cherry blossoms -->
+  <g fill="#ff9eb5">
+    <circle cx="38" cy="148" r="22" /><circle cx="64" cy="162" r="18" /><circle cx="24" cy="172" r="16" />
+    <circle cx="358" cy="176" r="20" /><circle cx="378" cy="196" r="18" />
+  </g>
+  <g fill="#ffc4d3">
+    <circle cx="46" cy="144" r="12" /><circle cx="364" cy="172" r="11" />
+  </g>
+</svg>

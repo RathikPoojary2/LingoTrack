@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff9e78" />
+      <stop offset="55%" stop-color="#ffd49e" />
+      <stop offset="100%" stop-color="#fff4c9" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#fff6bd" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fff6bd" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#fff6bd" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="river" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5da8cc" />
+      <stop offset="100%" stop-color="#2d6d94" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)" />
+  <circle cx="200" cy="162" r="78" fill="url(#glow)" />
+  <circle cx="200" cy="162" r="26" fill="#fff3b0" />
+  <g fill="#fff5eb" opacity="0.72">
+    <ellipse cx="78" cy="58" rx="34" ry="12" />
+    <ellipse cx="100" cy="50" rx="22" ry="12" />
+    <ellipse cx="62" cy="56" rx="18" ry="10" />
+    <ellipse cx="305" cy="82" rx="30" ry="10" />
+    <ellipse cx="325" cy="75" rx="18" ry="10" />
+  </g>
+  <g fill="none" stroke="#694a48" stroke-width="1.8" stroke-linecap="round" opacity="0.6">
+    <path d="M120 74q5-6 10 0q5-6 10 0" />
+    <path d="M148 62q4-5 8 0q4-5 8 0" />
+  </g>
+  <!-- Kolkata riverfront buildings -->
+  <path d="M0 198 H46 V178 H82 V198 H318 V176 H356 V198 H400 V214 H0 Z" fill="#b38282" opacity="0.65" />
+  <!-- Hooghly River -->
+  <rect x="0" y="204" width="400" height="96" fill="url(#river)" />
+  <!-- Howrah Bridge steel cantilever trusses -->
+  <rect x="0" y="196" width="400" height="8" fill="#3b4d63" />
+  <!-- Two main pylons -->
+  <g stroke="#2c3e52" stroke-width="5" fill="none" stroke-linejoin="round">
+    <path d="M98 204 L112 104 L126 204" />
+    <path d="M274 204 L288 104 L302 204" />
+    <!-- Top cantilever chords -->
+    <path d="M18 196 L112 104 L200 132 L288 104 L382 196" stroke-width="4" />
+    <!-- Diagonal truss bracing -->
+    <path d="M50 196 L72 144 L98 196 M126 196 L156 118 L184 196 M216 196 L244 118 L274 196 M302 196 L328 144 L350 196" stroke-width="2.5" />
+  </g>
+  <!-- Vertical suspender hangers -->
+  <g stroke="#3b4d63" stroke-width="1.6">
+    <line x1="65" y1="150" x2="65" y2="196" /><line x1="148" y1="115" x2="148" y2="196" />
+    <line x1="176" y1="124" x2="176" y2="196" /><line x1="200" y1="132" x2="200" y2="196" />
+    <line x1="224" y1="124" x2="224" y2="196" /><line x1="252" y1="115" x2="252" y2="196" />
+    <line x1="335" y1="150" x2="335" y2="196" />
+  </g>
+  <!-- Traditional wooden river boat -->
+  <path d="M236 254 Q266 266 298 254 L288 264 H246 Z" fill="#6b4226" />
+  <path d="M254 254 Q266 240 278 254 Z" fill="#d9964e" />
+  <!-- Sun reflection -->
+  <g stroke="#ffe79e" stroke-width="2.5" stroke-linecap="round" opacity="0.7">
+    <line x1="178" y1="224" x2="222" y2="224" />
+    <line x1="168" y1="238" x2="232" y2="238" />
+    <line x1="184" y1="254" x2="216" y2="254" />
+  </g>
+</svg>

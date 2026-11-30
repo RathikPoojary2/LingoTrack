@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4a3f8c" />
+      <stop offset="55%" stop-color="#b86b9e" />
+      <stop offset="100%" stop-color="#ffc49c" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#ffe6a8" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#ffe6a8" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#ffe6a8" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="marble" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffaf0" />
+      <stop offset="100%" stop-color="#ebd9c5" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)" />
+  <g fill="#fffbe0" opacity="0.85">
+    <circle cx="42" cy="34" r="1.5" />
+    <circle cx="96" cy="26" r="1.1" />
+    <circle cx="154" cy="42" r="1.4" />
+    <circle cx="212" cy="22" r="1.6" />
+    <circle cx="264" cy="38" r="1.2" />
+    <circle cx="350" cy="28" r="1.5" />
+    <circle cx="376" cy="62" r="1.1" />
+    <circle cx="64" cy="78" r="1.0" />
+  </g>
+  <circle cx="308" cy="74" r="62" fill="url(#glow)" />
+  <circle cx="308" cy="74" r="20" fill="#fff0b8" />
+  <g fill="#ffdce8" opacity="0.4">
+    <ellipse cx="78" cy="58" rx="34" ry="12" />
+    <ellipse cx="100" cy="50" rx="22" ry="12" />
+    <ellipse cx="62" cy="56" rx="18" ry="10" />
+    <ellipse cx="305" cy="82" rx="30" ry="10" />
+    <ellipse cx="325" cy="75" rx="18" ry="10" />
+  </g>
+  <!-- Mughal Charbagh garden & pool -->
+  <rect x="0" y="226" width="400" height="74" fill="#3a7554" />
+  <polygon points="178,226 222,226 244,300 156,300" fill="#68b6d9" stroke="#e6d6c3" stroke-width="3" />
+  <!-- Marble plinth -->
+  <rect x="76" y="212" width="248" height="16" fill="#e6d6c3" />
+  <!-- Four slender Mughal minarets -->
+  <g fill="url(#marble)" stroke="#cbb69d" stroke-width="1">
+    <rect x="86" y="106" width="12" height="106" />
+    <rect x="118" y="124" width="10" height="88" />
+    <rect x="272" y="124" width="10" height="88" />
+    <rect x="302" y="106" width="12" height="106" />
+  </g>
+  <g fill="#f5e6d3">
+    <path d="M84 106 Q92 92 100 106 Z" /><path d="M116 124 Q123 112 130 124 Z" />
+    <path d="M270 124 Q277 112 284 124 Z" /><path d="M300 106 Q308 92 316 106 Z" />
+  </g>
+  <!-- Main Mughal mausoleum -->
+  <rect x="142" y="138" width="116" height="74" fill="url(#marble)" stroke="#cbb69d" stroke-width="1.2" />
+  <!-- Bulbous central onion dome & side chhatris -->
+  <path d="M170 138 Q168 90 200 76 Q232 90 230 138 Z" fill="#fffdf8" stroke="#cbb69d" stroke-width="1.2" />
+  <rect x="199" y="62" width="2" height="16" fill="#e6b84b" />
+  <path d="M150 138 Q158 118 166 138 Z" fill="#fff8eb" />
+  <path d="M234 138 Q242 118 250 138 Z" fill="#fff8eb" />
+  <!-- Grand Pishtaq pointed arch -->
+  <rect x="176" y="144" width="48" height="68" fill="#f0dfd0" />
+  <path d="M182 212 V170 Q200 148 218 170 V212 Z" fill="#705d7a" />
+  <path d="M152 212 V186 Q160 176 168 186 V212 Z" fill="#8f7894" />
+  <path d="M232 212 V186 Q240 176 248 186 V212 Z" fill="#8f7894" />
+  <!-- Cypress garden trees -->
+  <path d="M134 256 Q140 212 146 256 Z M254 256 Q260 212 266 256 Z" fill="#1e4a34" />
+</svg>

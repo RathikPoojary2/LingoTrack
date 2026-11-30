@@ -1,0 +1,5 @@
+node_modules
+dist
+.env.local
+e2e/out
+e2e/answers.json

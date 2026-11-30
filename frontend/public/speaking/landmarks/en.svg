@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#54b2f0" />
+      <stop offset="55%" stop-color="#a6defc" />
+      <stop offset="100%" stop-color="#e4f5ff" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#fff7be" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fff7be" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#fff7be" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4ca5d8" />
+      <stop offset="100%" stop-color="#2d76ad" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)" />
+  <circle cx="315" cy="68" r="65" fill="url(#glow)" />
+  <circle cx="315" cy="68" r="22" fill="#fff6bd" />
+  <g fill="#ffffff" opacity="0.88">
+    <ellipse cx="78" cy="58" rx="34" ry="12" />
+    <ellipse cx="100" cy="50" rx="22" ry="12" />
+    <ellipse cx="62" cy="56" rx="18" ry="10" />
+    <ellipse cx="305" cy="82" rx="30" ry="10" />
+    <ellipse cx="325" cy="75" rx="18" ry="10" />
+  </g>
+  <g fill="none" stroke="#37648a" stroke-width="1.8" stroke-linecap="round" opacity="0.6">
+    <path d="M120 74q5-6 10 0q5-6 10 0" />
+    <path d="M148 62q4-5 8 0q4-5 8 0" />
+  </g>
+  <!-- Distant London skyline -->
+  <path d="M0 212 H45 V185 H75 V212 H115 V192 H145 V212 H270 V188 H305 V212 H350 V195 H400 V235 H0 Z" fill="#82b8db" opacity="0.7" />
+  <!-- Palace of Westminster & Big Ben -->
+  <rect x="65" y="182" width="128" height="48" rx="2" fill="#d9aa6c" />
+  <rect x="65" y="180" width="128" height="6" fill="#c38d4c" />
+  <g fill="#f5dfb3">
+    <rect x="78" y="194" width="8" height="22" rx="4" />
+    <rect x="96" y="194" width="8" height="22" rx="4" />
+    <rect x="114" y="194" width="8" height="22" rx="4" />
+    <rect x="132" y="194" width="8" height="22" rx="4" />
+    <rect x="150" y="194" width="8" height="22" rx="4" />
+    <rect x="168" y="194" width="8" height="22" rx="4" />
+  </g>
+  <!-- Elizabeth Tower -->
+  <rect x="200" y="106" width="52" height="126" fill="#e5b878" stroke="#b98344" stroke-width="1.5" />
+  <rect x="195" y="100" width="62" height="10" rx="2" fill="#c78f4b" />
+  <rect x="204" y="114" width="44" height="44" rx="4" fill="#d19b57" />
+  <circle cx="226" cy="136" r="17" fill="#fffdf0" stroke="#7c5425" stroke-width="2.5" />
+  <circle cx="226" cy="136" r="13.5" fill="none" stroke="#d9b25f" stroke-width="1" stroke-dasharray="2 2" />
+  <path d="M226 136 V125 M226 136 L234 140" stroke="#23374d" stroke-width="2.4" stroke-linecap="round" />
+  <!-- Spire -->
+  <polygon points="200,100 226,48 252,100" fill="#3a536b" />
+  <polygon points="210,100 226,64 242,100" fill="#4f6f8c" />
+  <rect x="224" y="34" width="4" height="16" fill="#f5c95d" />
+  <!-- Vertical panels -->
+  <g fill="#c9934f">
+    <rect x="208" y="166" width="7" height="58" rx="3" />
+    <rect x="222" y="166" width="7" height="58" rx="3" />
+    <rect x="236" y="166" width="7" height="58" rx="3" />
+  </g>
+  <!-- Thames & Westminster Bridge -->
+  <rect x="0" y="230" width="400" height="70" fill="url(#water)" />
+  <rect x="0" y="224" width="400" height="10" fill="#4f6c66" />
+  <path d="M18 242 Q65 224 112 242 M138 242 Q185 224 232 242 M258 242 Q305 224 352 242" fill="none" stroke="#34504b" stroke-width="5" />
+  <!-- Red double-decker bus -->
+  <rect x="82" y="206" width="54" height="22" rx="4" fill="#e03b3b" />
+  <rect x="86" y="209" width="46" height="6" rx="1.5" fill="#d8f0ff" />
+  <rect x="86" y="218" width="38" height="5" rx="1" fill="#d8f0ff" />
+  <circle cx="94" cy="228" r="4" fill="#222a35" />
+  <circle cx="124" cy="228" r="4" fill="#222a35" />
+  <!-- Water shimmer -->
+  <g stroke="#a8e0ff" stroke-width="2" stroke-linecap="round" opacity="0.65">
+    <line x1="210" y1="256" x2="245" y2="256" />
+    <line x1="202" y1="268" x2="252" y2="268" />
+    <line x1="85" y1="274" x2="128" y2="274" />
+  </g>
+</svg>

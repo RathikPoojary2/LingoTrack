@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3c2e78" />
+      <stop offset="55%" stop-color="#c2598a" />
+      <stop offset="100%" stop-color="#ffb66b" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#ffe69e" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#ffe69e" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#ffe69e" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="adobe" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0be7a" />
+      <stop offset="100%" stop-color="#c98544" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)" />
+  <g fill="#fffbe0" opacity="0.85">
+    <circle cx="42" cy="34" r="1.5" />
+    <circle cx="96" cy="26" r="1.1" />
+    <circle cx="154" cy="42" r="1.4" />
+    <circle cx="212" cy="22" r="1.6" />
+    <circle cx="264" cy="38" r="1.2" />
+    <circle cx="350" cy="28" r="1.5" />
+    <circle cx="376" cy="62" r="1.1" />
+    <circle cx="64" cy="78" r="1.0" />
+  </g>
+  <circle cx="304" cy="70" r="64" fill="url(#glow)" />
+  <!-- Crescent moon -->
+  <path d="M312 52 A18 18 0 1 0 322 84 A14 14 0 1 1 312 52 Z" fill="#fff5b8" />
+  <!-- Rolling desert dunes (far) -->
+  <path d="M0 218 Q90 176 185 208 T400 192 V260 H0 Z" fill="#d98e4c" />
+  <!-- Traditional Arabian wind-tower fort / mudbrick & sandstone architecture -->
+  <rect x="108" y="148" width="184" height="82" fill="url(#adobe)" stroke="#9e622b" stroke-width="1.5" />
+  <!-- Crenellated fortress parapet -->
+  <g fill="#f0be7a" stroke="#9e622b" stroke-width="1">
+    <rect x="108" y="138" width="16" height="12" /><rect x="134" y="138" width="16" height="12" />
+    <rect x="250" y="138" width="16" height="12" /><rect x="276" y="138" width="16" height="12" />
+  </g>
+  <!-- Wind tower (Barjeel) & mosque dome/minaret -->
+  <rect x="166" y="96" width="46" height="54" fill="#f5c989" stroke="#9e622b" stroke-width="1.2" />
+  <rect x="174" y="106" width="10" height="28" rx="3" fill="#6b3e1b" />
+  <rect x="194" y="106" width="10" height="28" rx="3" fill="#6b3e1b" />
+  <path d="M216 148 Q240 112 264 148 Z" fill="#fff2d6" stroke="#9e622b" stroke-width="1.2" />
+  <rect x="239" y="104" width="2" height="14" fill="#ffe485" />
+  <!-- Slender minaret -->
+  <rect x="274" y="78" width="16" height="72" fill="#f5c989" stroke="#9e622b" stroke-width="1.2" />
+  <path d="M272 78 Q282 56 292 78 Z" fill="#ffe17d" />
+  <!-- Horseshoe archways -->
+  <path d="M184 230 V190 A16 16 0 1 1 216 190 V230 Z" fill="#4f3328" />
+  <path d="M132 230 V200 A9 9 0 1 1 150 200 V230 Z" fill="#633e2c" />
+  <path d="M250 230 V200 A9 9 0 1 1 268 200 V230 Z" fill="#633e2c" />
+  <!-- Oasis date palms & warm foreground sand dunes -->
+  <path d="M0 244 Q115 212 225 246 T400 232 V300 H0 Z" fill="#e69e4c" />
+  <path d="M0 272 Q150 248 400 270 V300 H0 Z" fill="#c77d34" />
+  <g transform="translate(56,250) scale(1.15,1.15)">
+    <path d="M0 0 Q6 -32 16 -58" stroke="#6e4221" stroke-width="5.5" stroke-linecap="round" fill="none" />
+    <path d="M16 -58 Q-12 -64 -24 -44 Q-4 -50 16 -58 Z" fill="#2b8247" />
+    <path d="M16 -58 Q-6 -78 -16 -66 Q2 -66 16 -58 Z" fill="#2fb066" />
+    <path d="M16 -58 Q40 -66 50 -46 Q32 -52 16 -58 Z" fill="#2b8247" />
+    <path d="M16 -58 Q36 -78 44 -64 Q28 -64 16 -58 Z" fill="#2fb066" />
+    <path d="M16 -58 Q18 -84 26 -78 Q22 -68 16 -58 Z" fill="#35c473" />
+  </g>
+  <g transform="translate(352,248) scale(-1.05,1.05)">
+    <path d="M0 0 Q6 -32 16 -58" stroke="#6e4221" stroke-width="5.5" stroke-linecap="round" fill="none" />
+    <path d="M16 -58 Q-12 -64 -24 -44 Q-4 -50 16 -58 Z" fill="#2b8247" />
+    <path d="M16 -58 Q-6 -78 -16 -66 Q2 -66 16 -58 Z" fill="#2fb066" />
+    <path d="M16 -58 Q40 -66 50 -46 Q32 -52 16 -58 Z" fill="#2b8247" />
+    <path d="M16 -58 Q36 -78 44 -64 Q28 -64 16 -58 Z" fill="#2fb066" />
+    <path d="M16 -58 Q18 -84 26 -78 Q22 -68 16 -58 Z" fill="#35c473" />
+  </g>
+</svg>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff846b" />
+      <stop offset="55%" stop-color="#ffc48a" />
+      <stop offset="100%" stop-color="#fff1c2" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#fff6bd" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fff6bd" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#fff6bd" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="mtn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5ca37d" />
+      <stop offset="100%" stop-color="#2c6954" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)" />
+  <circle cx="298" cy="76" r="68" fill="url(#glow)" />
+  <circle cx="298" cy="76" r="24" fill="#fff5b8" />
+  <g fill="#fff7eb" opacity="0.78">
+    <ellipse cx="78" cy="58" rx="34" ry="12" />
+    <ellipse cx="100" cy="50" rx="22" ry="12" />
+    <ellipse cx="62" cy="56" rx="18" ry="10" />
+    <ellipse cx="305" cy="82" rx="30" ry="10" />
+    <ellipse cx="325" cy="75" rx="18" ry="10" />
+  </g>
+  <g fill="none" stroke="#694644" stroke-width="1.8" stroke-linecap="round" opacity="0.6">
+    <path d="M120 74q5-6 10 0q5-6 10 0" />
+    <path d="M148 62q4-5 8 0q4-5 8 0" />
+  </g>
+  <!-- Misty layered mountain ridges -->
+  <path d="M0 164 L78 104 L162 156 L248 92 L342 150 L400 118 V240 H0 Z" fill="#7eb89f" opacity="0.68" />
+  <path d="M0 205 Q95 144 195 182 T400 154 V300 H0 Z" fill="url(#mtn)" />
+  <path d="M0 245 Q130 202 250 240 T400 220 V300 H0 Z" fill="#1e4d3e" />
+  <!-- Winding Great Wall snaking along ridges -->
+  <path d="M0 232 Q72 186 138 176 L216 154 Q282 142 332 104 L400 84 V102 L336 122 Q284 162 218 176 L142 198 Q78 212 0 264 Z" fill="#d9cbb8" stroke="#8c7a66" stroke-width="1.5" />
+  <path d="M0 226 Q72 180 138 170 L216 148 Q282 136 332 98 L400 78" fill="none" stroke="#f5ebdc" stroke-width="4" stroke-dasharray="10 6" />
+  <!-- Watchtowers -->
+  <g fill="#cfc0ac" stroke="#7d6c58" stroke-width="1.2">
+    <rect x="122" y="148" width="32" height="34" />
+    <rect x="118" y="142" width="40" height="7" fill="#a8947d" />
+    <rect x="202" y="128" width="30" height="32" />
+    <rect x="198" y="122" width="38" height="7" fill="#a8947d" />
+    <rect x="318" y="78" width="26" height="28" />
+    <rect x="315" y="72" width="32" height="6" fill="#a8947d" />
+  </g>
+  <g fill="#52463a">
+    <rect x="131" y="156" width="5" height="9" rx="2" /><rect x="142" y="156" width="5" height="9" rx="2" />
+    <rect x="210" y="136" width="5" height="8" rx="2" /><rect x="220" y="136" width="5" height="8" rx="2" />
+  </g>
+</svg>

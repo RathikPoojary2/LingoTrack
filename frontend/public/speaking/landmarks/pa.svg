@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5ca8e6" />
+      <stop offset="55%" stop-color="#b8e2ff" />
+      <stop offset="100%" stop-color="#ffe9b8" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#fff6bd" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fff6bd" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#fff6bd" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="sarovar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#44a8cc" />
+      <stop offset="100%" stop-color="#22759c" />
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe375" />
+      <stop offset="100%" stop-color="#d99b1c" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)" />
+  <circle cx="96" cy="68" r="64" fill="url(#glow)" />
+  <circle cx="96" cy="68" r="21" fill="#fff6bf" />
+  <g fill="#ffffff" opacity="0.85">
+    <ellipse cx="78" cy="58" rx="34" ry="12" />
+    <ellipse cx="100" cy="50" rx="22" ry="12" />
+    <ellipse cx="62" cy="56" rx="18" ry="10" />
+    <ellipse cx="305" cy="82" rx="30" ry="10" />
+    <ellipse cx="325" cy="75" rx="18" ry="10" />
+  </g>
+  <!-- White marble Parikrama arcade in background -->
+  <rect x="0" y="176" width="400" height="30" fill="#fffaf0" />
+  <g fill="#d9cab0">
+    <rect x="18" y="184" width="12" height="18" rx="6" /><rect x="44" y="184" width="12" height="18" rx="6" />
+    <rect x="70" y="184" width="12" height="18" rx="6" /><rect x="318" y="184" width="12" height="18" rx="6" />
+    <rect x="344" y="184" width="12" height="18" rx="6" /><rect x="370" y="184" width="12" height="18" rx="6" />
+  </g>
+  <!-- Sacred Amrit Sarovar pool -->
+  <rect x="0" y="204" width="400" height="96" fill="url(#sarovar)" />
+  <!-- Golden reflection in pool -->
+  <ellipse cx="200" cy="236" rx="64" ry="26" fill="#ffd966" opacity="0.35" />
+  <!-- Marble Causeway bridge -->
+  <polygon points="184,218 216,218 242,300 158,300" fill="#fff9eb" stroke="#d4c4a8" stroke-width="1" />
+  <!-- Harmandir Sahib (Golden Temple) -->
+  <rect x="132" y="198" width="136" height="22" fill="#fff9eb" />
+  <rect x="144" y="138" width="112" height="60" fill="url(#gold)" stroke="#b87e14" stroke-width="1.5" />
+  <!-- Side turrets/chhatris -->
+  <g fill="#f7c845" stroke="#b87e14" stroke-width="1">
+    <rect x="142" y="118" width="18" height="20" />
+    <path d="M140 118 Q151 100 162 118 Z" />
+    <rect x="240" y="118" width="18" height="20" />
+    <path d="M238 118 Q249 100 260 118 Z" />
+  </g>
+  <!-- Central fluted Golden Dome -->
+  <rect x="172" y="116" width="56" height="22" fill="#f5c23b" />
+  <path d="M168 116 Q168 72 200 60 Q232 72 232 116 Z" fill="url(#gold)" stroke="#b87e14" stroke-width="1.5" />
+  <polygon points="196,62 200,42 204,62" fill="#ffe985" />
+  <!-- Temple arches -->
+  <g fill="#8c5a11">
+    <path d="M156 198 V176 A7 7 0 0 1 170 176 V198 Z" />
+    <path d="M190 198 V168 A10 10 0 0 1 210 168 V198 Z" />
+    <path d="M230 198 V176 A7 7 0 0 1 244 176 V198 Z" />
+  </g>
+</svg>

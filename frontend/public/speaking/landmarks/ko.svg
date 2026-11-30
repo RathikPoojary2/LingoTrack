@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff9cb5" />
+      <stop offset="55%" stop-color="#ffd4be" />
+      <stop offset="100%" stop-color="#fff1d4" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#fff6bd" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fff6bd" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#fff6bd" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)" />
+  <circle cx="310" cy="74" r="64" fill="url(#glow)" />
+  <circle cx="310" cy="74" r="21" fill="#fff6bf" />
+  <g fill="#ffffff" opacity="0.8">
+    <ellipse cx="78" cy="58" rx="34" ry="12" />
+    <ellipse cx="100" cy="50" rx="22" ry="12" />
+    <ellipse cx="62" cy="56" rx="18" ry="10" />
+    <ellipse cx="305" cy="82" rx="30" ry="10" />
+    <ellipse cx="325" cy="75" rx="18" ry="10" />
+  </g>
+  <!-- Bukhansan granite peaks behind palace -->
+  <polygon points="0,210 88,112 168,188 242,102 325,180 400,132 400,235 0,235" fill="#7a8eb5" opacity="0.72" />
+  <polygon points="188,180 242,102 276,144" fill="#9fb2d4" opacity="0.55" />
+  <!-- Gyeongbokgung Geunjeongjeon double-tiered stone terrace -->
+  <rect x="66" y="218" width="268" height="24" fill="#ded7cc" />
+  <rect x="86" y="200" width="228" height="18" fill="#e8e2d8" />
+  <rect x="0" y="242" width="400" height="58" fill="#c7bfb4" />
+  <polygon points="168,242 232,242 252,300 148,300" fill="#a89e92" />
+  <!-- Lower hall & red pillars -->
+  <rect x="108" y="156" width="184" height="44" fill="#2e594d" />
+  <g fill="#c93e38">
+    <rect x="112" y="158" width="9" height="42" /><rect x="142" y="158" width="9" height="42" />
+    <rect x="172" y="158" width="9" height="42" /><rect x="219" y="158" width="9" height="42" />
+    <rect x="249" y="158" width="9" height="42" /><rect x="279" y="158" width="9" height="42" />
+  </g>
+  <!-- Sweeping lower Korean Giwa roof -->
+  <path d="M72 158 Q200 142 328 158 L302 134 Q200 124 98 134 Z" fill="#323b4d" stroke="#1e2430" stroke-width="1.5" />
+  <!-- Upper tier -->
+  <rect x="136" y="112" width="128" height="24" fill="#c93e38" />
+  <rect x="148" y="116" width="104" height="16" fill="#2e594d" />
+  <!-- Sweeping upper Korean roof -->
+  <path d="M98 114 Q200 94 302 114 L268 80 Q200 72 132 80 Z" fill="#323b4d" stroke="#1e2430" stroke-width="1.5" />
+  <line x1="132" y1="80" x2="268" y2="80" stroke="#e0e6ed" stroke-width="3" />
+  <!-- Palace pine trees -->
+  <g fill="#2d6644">
+    <circle cx="42" cy="214" r="22" /><circle cx="358" cy="214" r="22" />
+  </g>
+</svg>

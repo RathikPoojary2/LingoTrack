@@ -1,0 +1,97 @@
+/* ==========================================================================================================================================
+   Languages page: the "Language Discovery Gallery". Uses the Sky Kingdom palette and glass surfaces of the Speaking section. Everything is scoped
+   to .lg-page, so no other page changes. Motion is decorative only and switches off under prefers-reduced-motion.
+   ========================================================================================================================================== */
+.lg-page {
+  --sk-deep: #123b70; --sk-sky: #38a9d6; --sk-teal: #42d6c2; --sk-gold: #f5d58a; --sk-ink: #243c5a;
+  --lg-glass: linear-gradient(160deg, rgba(234, 247, 255, 0.9), rgba(208, 235, 252, 0.74));
+  --lg-edge: rgba(255, 255, 255, 0.75);
+  --lg-shadow: 0 12px 30px rgba(18, 59, 112, 0.22), 0 2px 6px rgba(18, 59, 112, 0.1);
+  --lg-shadow-up: 0 20px 44px rgba(18, 59, 112, 0.3), 0 2px 8px rgba(18, 59, 112, 0.12);
+  --lg-glow: 0 0 0 2px rgba(66, 214, 194, 0.9), 0 0 28px rgba(66, 214, 194, 0.5);
+  color: var(--sk-ink);
+}
+.lg-head { display: grid; gap: 2px; width: fit-content; max-width: 100%; padding: 12px 18px; border-radius: 22px; background: var(--lg-glass); border: 1px solid var(--lg-edge); box-shadow: var(--lg-shadow); }
+.lg-head h1 { margin: 0; font: 700 clamp(1.4rem, 2.2vw, 1.8rem) / 1.15 var(--font-head); color: var(--sk-ink); }
+.lg-head p { margin: 0; font-size: 0.95rem; color: var(--sk-ink); }
+.lg-section { display: grid; gap: 10px; }
+.lg-section h2 { margin: 0; width: fit-content; padding: 4px 14px; border-radius: 999px; background: var(--lg-glass); border: 1px solid var(--lg-edge); font: 700 1.05rem var(--font-head); color: var(--sk-ink); }
+
+/* the artwork */
+.lg-art { position: relative; display: block; overflow: hidden; background: #cdeeff; }
+.lg-art svg { display: block; width: 100%; height: 100%; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.lg-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.4s; }
+.lg-photo[data-ready='true'] { opacity: 1; }
+.lg-cloud { animation: lg-drift 16s ease-in-out infinite alternate; }
+.lg-cloud-b { animation-duration: 22s; animation-direction: alternate-reverse; }
+@keyframes lg-drift { from { transform: translateX(-10px); } to { transform: translateX(14px); } }
+.lg-card:hover .lg-card-art svg, .lg-tile:hover .lg-tile-art svg { transform: scale(1.08); }
+
+/* "I speak": a swipeable strip of tiles */
+.lg-strip { display: flex; gap: 12px; overflow-x: auto; padding: 6px 4px 14px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.lg-tile { flex: 0 0 168px; scroll-snap-align: start; display: grid; grid-template-rows: 76px auto; padding: 0; overflow: hidden; text-align: start; cursor: pointer; border-radius: 20px; border: 2px solid var(--lg-edge); background: var(--lg-glass); box-shadow: var(--lg-shadow); color: var(--sk-ink); font: inherit; }
+.lg-tile-art { height: 76px; }
+.lg-tile-body { display: grid; gap: 1px; padding: 8px 12px 10px; }
+.lg-tile-top { display: flex; align-items: center; gap: 6px; font-size: 0.95rem; }
+.lg-tile.is-selected, .lg-card.is-selected { border-color: var(--sk-teal); box-shadow: var(--lg-glow), var(--lg-shadow-up); }
+.lg-tile:disabled, .lg-card:disabled { opacity: 0.5; cursor: not-allowed; filter: saturate(0.6); }
+.lg-tile:focus-visible, .lg-card:focus-visible, .lg-chip:focus-visible { outline: 3px solid var(--sk-teal); outline-offset: 2px; }
+.lg-native { justify-self: start; font-weight: 600; color: #2a5d8a; }
+
+/* "I want to learn": search, filters and the gallery */
+.lg-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.lg-search { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 14px; border-radius: 999px; background: var(--lg-glass); border: 1px solid var(--lg-edge); box-shadow: var(--lg-shadow); flex: 1 1 220px; max-width: 360px; }
+.lg-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; color: var(--sk-ink); }
+.lg-search:focus-within { box-shadow: var(--lg-glow); }
+.lg-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.lg-chip { min-height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--lg-edge); background: var(--lg-glass); color: var(--sk-ink); font: 600 0.9rem var(--font-body); cursor: pointer; box-shadow: 0 2px 8px rgba(18, 59, 112, 0.14); }
+.lg-chip.is-on { background: linear-gradient(135deg, #fff1c2, var(--sk-gold)); border-color: rgba(214, 170, 70, 0.6); box-shadow: 0 3px 0 rgba(36, 60, 90, 0.5); }
+.lg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 16px; }
+.lg-card { display: flex; flex-direction: column; padding: 0; overflow: hidden; text-align: start; cursor: pointer; border-radius: 24px; border: 2px solid var(--lg-edge); background: var(--lg-glass); box-shadow: var(--lg-shadow); color: var(--sk-ink); font: inherit; }
+.lg-card-art { position: relative; display: block; height: 132px; overflow: hidden; }
+.lg-card-art .lg-art { position: absolute; inset: 0; }
+.lg-card-flag { position: absolute; left: 10px; bottom: 8px; z-index: 2; display: inline-flex; padding: 2px; border-radius: 5px; background: #fff; box-shadow: 0 2px 6px rgba(18, 59, 112, 0.35); line-height: 0; }
+.lg-card-flag:empty { display: none; }
+.lg-pill { position: absolute; top: 8px; right: 8px; z-index: 2; padding: 3px 10px; border-radius: 999px; font: 700 0.72rem var(--font-body); background: linear-gradient(135deg, #fff1c2, var(--sk-gold)); color: var(--sk-ink); box-shadow: 0 2px 8px rgba(18, 59, 112, 0.3); }
+.lg-card-body { display: grid; gap: 4px; padding: 12px 14px 14px; }
+.lg-name { font: 700 1.1rem var(--font-head); }
+.lg-region { font-size: 0.8rem; color: #46618a; }
+.lg-cta { justify-self: start; display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 4px 14px; border-radius: 999px; font: 700 0.82rem var(--font-head); color: #fff; background: linear-gradient(135deg, #2a8fa8, #38a9d6); box-shadow: 0 3px 10px rgba(18, 59, 112, 0.3); }
+.lg-card.is-selected .lg-cta { background: linear-gradient(135deg, #27a58a, #42d6c2); color: #0b3a33; }
+.lg-empty { margin: 0; width: fit-content; padding: 8px 16px; border-radius: 16px; background: var(--lg-glass); border: 1px solid var(--lg-edge); }
+
+/* the expanded preview */
+.lg-preview { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; overflow: hidden; border-radius: 26px; background: var(--lg-glass); border: 2px solid var(--lg-edge); box-shadow: var(--lg-shadow-up); }
+.lg-preview-art { min-height: 220px; height: 100%; }
+.lg-preview-body { display: grid; align-content: center; gap: 6px; padding: 18px 22px; }
+.lg-preview-body h2 { margin: 0; font: 700 1.4rem var(--font-head); color: var(--sk-ink); }
+.lg-preview-body p { margin: 0; }
+.lg-facts { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; font-size: 0.92rem; }
+.lg-facts li { position: relative; padding-inline-start: 22px; }
+.lg-facts li::before { content: '•'; position: absolute; inset-inline-start: 6px; color: #46618a; }
+.lg-facts li.is-yes::before { content: '✓'; inset-inline-start: 2px; color: #1f8f5f; font-weight: 800; }
+.lg-facts li.is-no::before { content: '–'; inset-inline-start: 4px; color: #a1632a; font-weight: 800; }
+
+/* the confirmation bar stays reachable while you browse the gallery */
+.lg-confirm { position: sticky; bottom: 12px; z-index: 5; display: flex; justify-content: flex-start; }
+.lg-confirm .btn { box-shadow: var(--lg-shadow-up); }
+
+@media (max-width: 720px) {
+  .lg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .lg-card { border-radius: 20px; }
+  .lg-card-art { height: 88px; }
+  .lg-card-body { padding: 8px 10px 10px; }
+  .lg-name { font-size: 0.98rem; }
+  .lg-region { display: none; }
+  .lg-tile { flex-basis: 140px; }
+  .lg-preview { grid-template-columns: 1fr; }
+  .lg-preview-art { min-height: 130px; height: 130px; }
+  .lg-preview-body { padding: 14px 16px; }
+  .lg-confirm { bottom: 76px; padding-inline-end: 66px; } /* above the bottom navigation, clear of the floating chat button */
+  .lg-confirm .btn { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-cloud { animation: none; }
+  .lg-art svg { transition: none; }
+  .lg-card:hover .lg-card-art svg, .lg-tile:hover .lg-tile-art svg { transform: none; }
+}

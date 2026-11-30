@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#48b1e8" />
+      <stop offset="55%" stop-color="#a4e0ff" />
+      <stop offset="100%" stop-color="#ffefc4" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#fff5b5" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fff5b5" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#fff5b5" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="vimana" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2b866" />
+      <stop offset="100%" stop-color="#c77832" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)" />
+  <circle cx="326" cy="70" r="68" fill="url(#glow)" />
+  <circle cx="326" cy="70" r="22" fill="#fff6bf" />
+  <g fill="#ffffff" opacity="0.85">
+    <ellipse cx="78" cy="58" rx="34" ry="12" />
+    <ellipse cx="100" cy="50" rx="22" ry="12" />
+    <ellipse cx="62" cy="56" rx="18" ry="10" />
+    <ellipse cx="305" cy="82" rx="30" ry="10" />
+    <ellipse cx="325" cy="75" rx="18" ry="10" />
+  </g>
+  <path d="M0 214 Q85 182 175 206 T340 200 L400 210 V300 H0 Z" fill="#72b58e" />
+  <path d="M0 244 Q110 224 220 240 T400 234 V300 H0 Z" fill="#448a5b" />
+  <!-- Temple courtyard wall -->
+  <rect x="44" y="218" width="312" height="22" fill="#d9944c" />
+  <rect x="44" y="214" width="312" height="5" fill="#b36c2c" />
+  <!-- Brihadeeswarar grand vimana (stepped pyramidal Chola tower) -->
+  <rect x="132" y="182" width="136" height="40" fill="url(#vimana)" />
+  <rect x="142" y="156" width="116" height="26" fill="#e9a452" />
+  <rect x="152" y="132" width="96" height="24" fill="#dc9240" />
+  <rect x="162" y="110" width="76" height="22" fill="#e9a452" />
+  <rect x="172" y="90" width="56" height="20" fill="#dc9240" />
+  <rect x="181" y="72" width="38" height="18" fill="#e9a452" />
+  <!-- Stupi / octagonal dome & golden kalasam -->
+  <path d="M174 72 Q200 46 226 72 Z" fill="#c9742a" />
+  <ellipse cx="200" cy="60" rx="18" ry="12" fill="#e59e48" />
+  <polygon points="195,48 200,26 205,48" fill="#ffd84d" />
+  <circle cx="200" cy="48" r="4" fill="#ffe878" />
+  <!-- Horizontal cornice bands & temple niches -->
+  <g fill="#9e541c" opacity="0.65">
+    <rect x="130" y="180" width="140" height="4" />
+    <rect x="140" y="154" width="120" height="4" />
+    <rect x="150" y="130" width="100" height="4" />
+    <rect x="160" y="108" width="80" height="3.5" />
+    <rect x="170" y="88" width="60" height="3.5" />
+  </g>
+  <g fill="#fff1cc" opacity="0.55">
+    <rect x="150" y="192" width="10" height="22" rx="5" />
+    <rect x="195" y="190" width="10" height="26" rx="5" />
+    <rect x="240" y="192" width="10" height="22" rx="5" />
+    <rect x="165" y="164" width="8" height="14" rx="4" />
+    <rect x="196" y="164" width="8" height="14" rx="4" />
+    <rect x="227" y="164" width="8" height="14" rx="4" />
+  </g>
+  <!-- Front Mandapa & Nandi pavilion -->
+  <rect x="78" y="196" width="54" height="32" fill="#d9944c" />
+  <polygon points="74,196 105,176 136,196" fill="#b36c2c" />
+  <rect x="268" y="196" width="54" height="32" fill="#d9944c" />
+  <polygon points="264,196 295,176 326,196" fill="#b36c2c" />
+  <g transform="translate(38,250) scale(0.85,0.85)">
+    <path d="M0 0 Q6 -32 16 -58" stroke="#7b4e2d" stroke-width="5.5" stroke-linecap="round" fill="none" />
+    <path d="M16 -58 Q-12 -64 -24 -44 Q-4 -50 16 -58 Z" fill="#228b4e" />
+    <path d="M16 -58 Q-6 -78 -16 -66 Q2 -66 16 -58 Z" fill="#2fb066" />
+    <path d="M16 -58 Q40 -66 50 -46 Q32 -52 16 -58 Z" fill="#228b4e" />
+    <path d="M16 -58 Q36 -78 44 -64 Q28 -64 16 -58 Z" fill="#2fb066" />
+    <path d="M16 -58 Q18 -84 26 -78 Q22 -68 16 -58 Z" fill="#35c473" />
+  </g>
+  <g transform="translate(362,250) scale(-0.85,0.85)">
+    <path d="M0 0 Q6 -32 16 -58" stroke="#7b4e2d" stroke-width="5.5" stroke-linecap="round" fill="none" />
+    <path d="M16 -58 Q-12 -64 -24 -44 Q-4 -50 16 -58 Z" fill="#228b4e" />
+    <path d="M16 -58 Q-6 -78 -16 -66 Q2 -66 16 -58 Z" fill="#2fb066" />
+    <path d="M16 -58 Q40 -66 50 -46 Q32 -52 16 -58 Z" fill="#228b4e" />
+    <path d="M16 -58 Q36 -78 44 -64 Q28 -64 16 -58 Z" fill="#2fb066" />
+    <path d="M16 -58 Q18 -84 26 -78 Q22 -68 16 -58 Z" fill="#35c473" />
+  </g>
+</svg>

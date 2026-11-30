@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3ac0e8" />
+      <stop offset="55%" stop-color="#a4f2ea" />
+      <stop offset="100%" stop-color="#e6fff8" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#fff6bd" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fff6bd" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#fff6bd" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="lagoon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38b3c9" />
+      <stop offset="100%" stop-color="#177e94" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)" />
+  <circle cx="310" cy="70" r="64" fill="url(#glow)" />
+  <circle cx="310" cy="70" r="21" fill="#fff7c2" />
+  <g fill="#ffffff" opacity="0.85">
+    <ellipse cx="78" cy="58" rx="34" ry="12" />
+    <ellipse cx="100" cy="50" rx="22" ry="12" />
+    <ellipse cx="62" cy="56" rx="18" ry="10" />
+    <ellipse cx="305" cy="82" rx="30" ry="10" />
+    <ellipse cx="325" cy="75" rx="18" ry="10" />
+  </g>
+  <!-- Distant green coconut shoreline -->
+  <path d="M0 184 Q90 158 180 176 T340 166 L400 174 V210 H0 Z" fill="#28945c" />
+  <!-- Backwater lagoon -->
+  <rect x="0" y="192" width="400" height="108" fill="url(#lagoon)" />
+  <!-- Water ripples -->
+  <g stroke="#9ef2f7" stroke-width="2" stroke-linecap="round" opacity="0.6">
+    <line x1="36" y1="224" x2="90" y2="224" />
+    <line x1="296" y1="216" x2="352" y2="216" />
+    <line x1="140" y1="274" x2="260" y2="274" />
+  </g>
+  <!-- Traditional Kettuvallam Houseboat -->
+  <path d="M110 228 L128 248 H274 L294 224 Q202 232 110 228 Z" fill="#6b4226" />
+  <path d="M116 228 L130 236 H272 L286 226 Z" fill="#8f5934" />
+  <!-- Woven bamboo curved canopy -->
+  <path d="M138 228 Q144 176 200 176 Q256 176 262 228 Z" fill="#e6b865" stroke="#9e6d2c" stroke-width="1.5" />
+  <path d="M162 228 Q166 180 200 180 Q234 180 238 228 Z" fill="#d49e46" />
+  <rect x="172" y="200" width="22" height="18" rx="3" fill="#4f3320" />
+  <rect x="206" y="200" width="22" height="18" rx="3" fill="#4f3320" />
+  <rect x="174" y="202" width="18" height="14" rx="2" fill="#bfefff" />
+  <rect x="208" y="202" width="18" height="14" rx="2" fill="#bfefff" />
+  <!-- Boatman with pole -->
+  <line x1="276" y1="226" x2="302" y2="260" stroke="#4a2c16" stroke-width="2.5" />
+  <!-- Foreground banks & swaying coconut palms -->
+  <path d="M0 245 Q65 232 118 265 L138 300 H0 Z" fill="#1e7548" />
+  <path d="M400 250 Q340 236 290 272 L272 300 H400 Z" fill="#1e7548" />
+  <g transform="translate(42,265) scale(1.35,1.35)">
+    <path d="M0 0 Q6 -32 16 -58" stroke="#7b4e2d" stroke-width="5.5" stroke-linecap="round" fill="none" />
+    <path d="M16 -58 Q-12 -64 -24 -44 Q-4 -50 16 -58 Z" fill="#228b4e" />
+    <path d="M16 -58 Q-6 -78 -16 -66 Q2 -66 16 -58 Z" fill="#2fb066" />
+    <path d="M16 -58 Q40 -66 50 -46 Q32 -52 16 -58 Z" fill="#228b4e" />
+    <path d="M16 -58 Q36 -78 44 -64 Q28 -64 16 -58 Z" fill="#2fb066" />
+    <path d="M16 -58 Q18 -84 26 -78 Q22 -68 16 -58 Z" fill="#35c473" />
+  </g>
+  <g transform="translate(72,276) scale(1.05,1.05)">
+    <path d="M0 0 Q6 -32 16 -58" stroke="#7b4e2d" stroke-width="5.5" stroke-linecap="round" fill="none" />
+    <path d="M16 -58 Q-12 -64 -24 -44 Q-4 -50 16 -58 Z" fill="#228b4e" />
+    <path d="M16 -58 Q-6 -78 -16 -66 Q2 -66 16 -58 Z" fill="#2fb066" />
+    <path d="M16 -58 Q40 -66 50 -46 Q32 -52 16 -58 Z" fill="#228b4e" />
+    <path d="M16 -58 Q36 -78 44 -64 Q28 -64 16 -58 Z" fill="#2fb066" />
+    <path d="M16 -58 Q18 -84 26 -78 Q22 -68 16 -58 Z" fill="#35c473" />
+  </g>
+  <g transform="translate(358,270) scale(-1.3,1.3)">
+    <path d="M0 0 Q6 -32 16 -58" stroke="#7b4e2d" stroke-width="5.5" stroke-linecap="round" fill="none" />
+    <path d="M16 -58 Q-12 -64 -24 -44 Q-4 -50 16 -58 Z" fill="#228b4e" />
+    <path d="M16 -58 Q-6 -78 -16 -66 Q2 -66 16 -58 Z" fill="#2fb066" />
+    <path d="M16 -58 Q40 -66 50 -46 Q32 -52 16 -58 Z" fill="#228b4e" />
+    <path d="M16 -58 Q36 -78 44 -64 Q28 -64 16 -58 Z" fill="#2fb066" />
+    <path d="M16 -58 Q18 -84 26 -78 Q22 -68 16 -58 Z" fill="#35c473" />
+  </g>
+</svg>

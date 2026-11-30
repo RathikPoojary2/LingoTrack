@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#45b2eb" />
+      <stop offset="55%" stop-color="#a4e2ff" />
+      <stop offset="100%" stop-color="#fff0c4" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#fff6bd" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fff6bd" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#fff6bd" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="tagus" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#389ec9" />
+      <stop offset="100%" stop-color="#1d6c96" />
+    </linearGradient>
+    <linearGradient id="limestone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff4de" />
+      <stop offset="100%" stop-color="#dec6a2" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)" />
+  <circle cx="88" cy="70" r="64" fill="url(#glow)" />
+  <circle cx="88" cy="70" r="21" fill="#fff7c2" />
+  <g fill="#ffffff" opacity="0.88">
+    <ellipse cx="78" cy="58" rx="34" ry="12" />
+    <ellipse cx="100" cy="50" rx="22" ry="12" />
+    <ellipse cx="62" cy="56" rx="18" ry="10" />
+    <ellipse cx="305" cy="82" rx="30" ry="10" />
+    <ellipse cx="325" cy="75" rx="18" ry="10" />
+  </g>
+  <g fill="none" stroke="#2b5c7a" stroke-width="1.8" stroke-linecap="round" opacity="0.6">
+    <path d="M120 74q5-6 10 0q5-6 10 0" />
+    <path d="M148 62q4-5 8 0q4-5 8 0" />
+  </g>
+  <!-- Lisbon shoreline hills -->
+  <path d="M0 198 Q120 176 260 194 T400 184 V224 H0 Z" fill="#8fb888" />
+  <!-- Tagus River -->
+  <rect x="0" y="210" width="400" height="90" fill="url(#tagus)" />
+  <!-- Belém Tower (Torre de Belém) -->
+  <!-- Lower bastion platform extending over water -->
+  <polygon points="104,220 264,220 282,238 118,238" fill="#e8d4b4" stroke="#a68d68" stroke-width="1.2" />
+  <rect x="118" y="196" width="160" height="24" fill="url(#limestone)" stroke="#a68d68" stroke-width="1.2" />
+  <!-- Bastion battlements & corner bartizans -->
+  <rect x="114" y="190" width="168" height="6" fill="#d4b992" />
+  <rect x="114" y="176" width="14" height="22" rx="3" fill="#f5e6cc" />
+  <path d="M112 176 Q121 164 130 176 Z" fill="#c97b54" />
+  <rect x="272" y="176" width="14" height="22" rx="3" fill="#f5e6cc" />
+  <path d="M270 176 Q279 164 288 176 Z" fill="#c97b54" />
+  <!-- Main Manueline Keep Tower -->
+  <rect x="158" y="96" width="76" height="102" fill="url(#limestone)" stroke="#a68d68" stroke-width="1.5" />
+  <rect x="152" y="88" width="88" height="10" fill="#d4b992" />
+  <!-- Upper corner watch-turrets -->
+  <rect x="152" y="72" width="14" height="22" fill="#f5e6cc" />
+  <path d="M150 72 Q159 58 168 72 Z" fill="#c97b54" />
+  <rect x="226" y="72" width="14" height="22" fill="#f5e6cc" />
+  <path d="M224 72 Q233 58 242 72 Z" fill="#c97b54" />
+  <!-- Arched loggia windows -->
+  <g fill="#594d42">
+    <path d="M174 142 V124 A6 6 0 0 1 186 124 V142 Z" />
+    <path d="M192 142 V124 A6 6 0 0 1 204 124 V142 Z" />
+    <path d="M210 142 V124 A6 6 0 0 1 222 124 V142 Z" />
+    <rect x="190" y="158" width="12" height="18" rx="6" />
+  </g>
+  <!-- Sailboat on Tagus -->
+  <polygon points="318,244 358,244 350,254 324,254" fill="#d96743" />
+  <polygon points="336,242 336,204 356,238" fill="#ffffff" />
+  <!-- Water shimmer -->
+  <g stroke="#a6ebff" stroke-width="2" stroke-linecap="round" opacity="0.65">
+    <line x1="140" y1="258" x2="245" y2="258" /><line x1="56" y1="268" x2="105" y2="268" />
+  </g>
+</svg>

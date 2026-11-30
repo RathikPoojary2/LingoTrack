@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4cb8eb" />
+      <stop offset="55%" stop-color="#a4e6ff" />
+      <stop offset="100%" stop-color="#fff0c4" />
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#fff6bd" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fff6bd" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#fff6bd" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#389ec9" />
+      <stop offset="100%" stop-color="#1e6e99" />
+    </linearGradient>
+    <linearGradient id="basalt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e3a668" />
+      <stop offset="100%" stop-color="#ba7a43" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)" />
+  <circle cx="318" cy="70" r="64" fill="url(#glow)" />
+  <circle cx="318" cy="70" r="21" fill="#fff7c2" />
+  <g fill="#ffffff" opacity="0.85">
+    <ellipse cx="78" cy="58" rx="34" ry="12" />
+    <ellipse cx="100" cy="50" rx="22" ry="12" />
+    <ellipse cx="62" cy="56" rx="18" ry="10" />
+    <ellipse cx="305" cy="82" rx="30" ry="10" />
+    <ellipse cx="325" cy="75" rx="18" ry="10" />
+  </g>
+  <g fill="none" stroke="#395d7d" stroke-width="1.8" stroke-linecap="round" opacity="0.6">
+    <path d="M120 74q5-6 10 0q5-6 10 0" />
+    <path d="M148 62q4-5 8 0q4-5 8 0" />
+  </g>
+  <!-- Arabian Sea -->
+  <rect x="0" y="216" width="400" height="84" fill="url(#sea)" />
+  <!-- Sea wall promenade -->
+  <rect x="0" y="220" width="400" height="14" fill="#d9c09c" />
+  <!-- Gateway of India -->
+  <rect x="114" y="138" width="172" height="86" fill="url(#basalt)" stroke="#8f5829" stroke-width="1.5" />
+  <!-- Central dome & flanking chhatris -->
+  <path d="M168 126 Q200 84 232 126 Z" fill="#c98549" />
+  <rect x="160" y="124" width="80" height="14" fill="#e6ab6c" />
+  <rect x="110" y="114" width="16" height="110" fill="#d49355" />
+  <path d="M108 114 Q118 98 128 114 Z" fill="#b36e34" />
+  <rect x="274" y="114" width="16" height="110" fill="#d49355" />
+  <path d="M272 114 Q282 98 292 114 Z" fill="#b36e34" />
+  <!-- Corner turrets on central bay -->
+  <rect x="156" y="110" width="10" height="114" fill="#c78346" />
+  <path d="M155 110 Q161 98 167 110 Z" fill="#9c5c27" />
+  <rect x="234" y="110" width="10" height="114" fill="#c78346" />
+  <path d="M233 110 Q239 98 245 110 Z" fill="#9c5c27" />
+  <!-- Central grand arch -->
+  <path d="M174 224 V166 Q200 138 226 166 V224 Z" fill="#70b3d4" />
+  <path d="M134 224 V188 A8 8 0 0 1 150 188 V224 Z" fill="#78451e" />
+  <path d="M250 224 V188 A8 8 0 0 1 266 188 V224 Z" fill="#78451e" />
+  <!-- Ferry boat on Arabian Sea -->
+  <path d="M46 260 H102 L94 272 H54 Z" fill="#ffffff" />
+  <rect x="60" y="252" width="28" height="8" rx="2" fill="#e0564d" />
+  <g transform="translate(360,232) scale(-0.9,0.9)">
+    <path d="M0 0 Q6 -32 16 -58" stroke="#7b4e2d" stroke-width="5.5" stroke-linecap="round" fill="none" />
+    <path d="M16 -58 Q-12 -64 -24 -44 Q-4 -50 16 -58 Z" fill="#228b4e" />
+    <path d="M16 -58 Q-6 -78 -16 -66 Q2 -66 16 -58 Z" fill="#2fb066" />
+    <path d="M16 -58 Q40 -66 50 -46 Q32 -52 16 -58 Z" fill="#228b4e" />
+    <path d="M16 -58 Q36 -78 44 -64 Q28 -64 16 -58 Z" fill="#2fb066" />
+    <path d="M16 -58 Q18 -84 26 -78 Q22 -68 16 -58 Z" fill="#35c473" />
+  </g>
+</svg>
