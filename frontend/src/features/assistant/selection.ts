@@ -70,13 +70,22 @@ export function captureSelection(): CapturedSelection | null {
  * it goes above the selection instead. Coordinates are for `position: fixed`.
  */
 export function placeButton(
-  rect: CapturedSelection['rect'], viewport: { width: number; height: number }, size: { width: number; height: number },
+  rect: CapturedSelection['rect'],
+  viewport: { width: number; height: number },
+  size: { width: number; height: number },
+  insets?: { top?: number; bottom?: number; left?: number; right?: number },
 ): { top: number; left: number } {
-  const roomBelow = viewport.height - rect.bottom - BUTTON_GAP - EDGE
-  const top = roomBelow >= size.height ? rect.bottom + BUTTON_GAP : Math.max(EDGE, rect.top - BUTTON_GAP - size.height)
+  const topEdge = insets?.top ?? EDGE
+  const bottomEdge = insets?.bottom ?? EDGE
+  const leftEdge = insets?.left ?? EDGE
+  const rightEdge = insets?.right ?? EDGE
+  const minTop = topEdge
+  const maxTop = Math.max(minTop, viewport.height - size.height - bottomEdge)
+  const roomBelow = viewport.height - rect.bottom - BUTTON_GAP - bottomEdge
+  const top = roomBelow >= size.height ? rect.bottom + BUTTON_GAP : Math.max(minTop, rect.top - BUTTON_GAP - size.height)
   const wanted = rect.right - size.width
-  const left = Math.min(Math.max(EDGE, wanted), Math.max(EDGE, viewport.width - size.width - EDGE))
-  return { top: Math.min(top, Math.max(EDGE, viewport.height - size.height - EDGE)), left }
+  const left = Math.min(Math.max(leftEdge, wanted), Math.max(leftEdge, viewport.width - size.width - rightEdge))
+  return { top: Math.min(Math.max(minTop, top), maxTop), left }
 }
 
 /** Which kind of page the selection is on, from the route. The server only receives this label, never the URL. */

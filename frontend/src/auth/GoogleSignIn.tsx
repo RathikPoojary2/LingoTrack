@@ -77,13 +77,15 @@ export function GoogleSignIn({ onDone, width = 300 }: { onDone?: () => void; wid
             }
           },
         })
+        const available = holder.current.parentElement?.clientWidth ?? (window.innerWidth - 64)
+        const buttonWidth = Math.max(200, Math.min(width, available || width))
         window.google.accounts.id.renderButton(holder.current, {
           theme: 'outline',
           size: 'large',
           shape: 'pill',
           text: 'continue_with',
           logo_alignment: 'left',
-          width,
+          width: buttonWidth,
         })
         setReady(true)
       })

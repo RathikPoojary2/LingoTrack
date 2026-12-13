@@ -14,7 +14,7 @@ import { Guard } from '../../ui/three/Showcase3D'
 import { useRenderer } from '../../ui/three/graphics'
 import { LiveSession, type LiveErrorKind, type LiveStatus, type Speaker } from './liveSession'
 import { GREETING, LanguageCards, LanguageSummary, type Choice } from './LanguageCards'
-import { SpeakSummary, toTurns } from './SpeakSummary'
+import { formatDuration, SpeakSummary, toTurns } from './SpeakSummary'
 import { AdventureMap, AreaNav, AREAS, CharacterCollection, CharacterPicker, ChosenCharacter, QuestBoard, type Area } from './Adventure'
 import { type AvatarState } from './CharacterAvatar'
 import { CharacterPortrait } from './CharacterPortrait'
@@ -40,9 +40,8 @@ function CallTimer({ base, since, running, label }: { base: number; since: numbe
     const id = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(id)
   }, [running])
-  const total = Math.max(0, Math.floor(base + (running && since ? (now - since) / 1000 : 0)))
-  const text = `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
-  return <p className="ad-call-timer" role="timer" aria-label={label}>{text}</p>
+  const total = Math.max(0, Math.floor(base + (running && since ? Math.max(0, (now - since) / 1000) : 0)))
+  return <p className="ad-call-timer" role="timer" aria-label={label}>{formatDuration(total)}</p>
 }
 
 /** Picks the learner's café / conversation unit (only if the server has opened it) to suggest real phrases from. */
@@ -175,15 +174,16 @@ function SpeakingFlow({ options, learningCode, interfaceName, characters, nav, o
 
   const bankTime = () => {
     if (liveSince.current !== null) {
-      setSeconds((s) => s + (Date.now() - liveSince.current!) / 1000)
+      const elapsed = Math.max(0, (Date.now() - liveSince.current) / 1000)
       liveSince.current = null
+      setSeconds((s) => s + elapsed)
     }
   }
 
   const begin = async (reconnect = false) => {
     setError(null)
     setErrorKind(null)
-    if (!reconnect) { setLines([]); setSeconds(0) }
+    if (!reconnect) { setLines([]); setSeconds(0); liveSince.current = null }
     setLearnerSpoke(false)
     setStream(null)
     setConfirmChange(false)

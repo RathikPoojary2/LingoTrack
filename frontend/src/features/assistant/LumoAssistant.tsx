@@ -63,6 +63,7 @@ export function LumoAssistant() {
   const [error, setError] = useState('')
   const [question, setQuestion] = useState('')
   const [editing, setEditing] = useState(false) // keeps the selected-text box on screen while the learner is typing in it
+  const [vvHeight, setVvHeight] = useState<number | null>(null)
 
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -80,11 +81,27 @@ export function LumoAssistant() {
   const catalogue = useQuery({ queryKey: ['languages'], queryFn: languagesApi.list, staleTime: 5 * 60_000 })
   const learningCode = settingsQuery.data?.learning_language.code ?? ''
 
-  // ---- the floating button follows the live selection
+  // ---- the floating button follows the live selection, staying clear of fixed header/nav bars
   const refresh = useCallback(() => {
     const c = captureSelection()
     setOffer(c)
-    setPos(c ? placeButton(c.rect, { width: window.innerWidth, height: window.innerHeight }, BUTTON_SIZE) : null)
+    if (!c) {
+      setPos(null)
+      return
+    }
+    const vv = window.visualViewport
+    const vw = vv?.width ?? window.innerWidth
+    const vh = vv?.height ?? window.innerHeight
+    const topbar = document.querySelector<HTMLElement>('.topbar')
+    const topbarVisible = topbar && getComputedStyle(topbar).display !== 'none'
+    const topInset = (topbarVisible ? topbar.getBoundingClientRect().bottom : 0) + 8
+    const tabbar = document.querySelector<HTMLElement>('.tabbar')
+    const tabVisible = tabbar && getComputedStyle(tabbar).display !== 'none'
+    const tabInset = tabVisible ? Math.max(0, vh - tabbar.getBoundingClientRect().top) : 0
+    const runner = document.querySelector<HTMLElement>('.runner-bar')
+    const runnerInset = runner ? Math.max(0, vh - runner.getBoundingClientRect().top) : 0
+    const bottomInset = Math.max(8, tabInset + 8, runnerInset + 8)
+    setPos(placeButton(c.rect, { width: vw, height: vh }, BUTTON_SIZE, { top: topInset, bottom: bottomInset }))
   }, [])
   const schedule = useCallback(() => {
     cancelAnimationFrame(raf.current)
@@ -147,6 +164,19 @@ export function LumoAssistant() {
 
   useLayoutEffect(() => {
     if (open) panelRef.current?.focus()
+  }, [open])
+
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!open || !vv) { setVvHeight(null); return }
+    const sync = () => setVvHeight(vv.height < window.innerHeight - 24 ? Math.round(vv.height) : null)
+    sync()
+    vv.addEventListener('resize', sync)
+    vv.addEventListener('scroll', sync)
+    return () => {
+      vv.removeEventListener('resize', sync)
+      vv.removeEventListener('scroll', sync)
+    }
   }, [open])
 
   const hasText = text.trim().length > 0
@@ -272,6 +302,7 @@ export function LumoAssistant() {
           tabIndex={-1}
           data-lumo-ignore
           className="lumo-panel"
+          style={vvHeight ? { maxHeight: `${Math.max(240, vvHeight - 12)}px` } : undefined}
           initial={reduce ? false : { opacity: 0, y: 24, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}

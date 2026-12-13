@@ -61,8 +61,11 @@ export const en = {
 
   // ---- landing
   'landing.eyebrow': 'Learn - Practice - Speak - Revise - Progress',
-  'landing.headline': 'Your language adventure begins here.',
-  'landing.lead': 'Explore magical worlds, solve language quests, and discover a new way to learn.',
+  'landing.headline': 'SAY HELLO\nTO THE\nWORLD.',
+  'landing.lead': 'One world. Many languages. Endless adventures.',
+  'landing.hero.hint': 'Psst... double-click the sky for a little magic.',
+  'landing.hero.restore': 'Restore hero layout',
+  'landing.hero.activate': 'Activate hero gravity',
   'landing.start': 'Start Your Adventure',
   'landing.trySample': 'Try a Mini Quest',
   'landing.free': 'Free to start. Sign in with Google, no password needed.',

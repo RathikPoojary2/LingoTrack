@@ -331,6 +331,8 @@
 @media (max-width: 560px) {
   .sk-start-main { width: 100%; min-width: 0; }
   .sk-chosen { flex-wrap: wrap; }
+  .sk-picks { gap: 10px; }
+  .sk-pick { padding: 8px 8px 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .sk-pick, .sk-pick-art { transition: none; } .sk-pick:hover, .sk-pick.is-on { transform: none; } }
 

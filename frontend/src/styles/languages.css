@@ -72,10 +72,15 @@
 .lg-facts li.is-yes::before { content: '✓'; inset-inline-start: 2px; color: #1f8f5f; font-weight: 800; }
 .lg-facts li.is-no::before { content: '–'; inset-inline-start: 4px; color: #a1632a; font-weight: 800; }
 
-/* the confirmation bar stays reachable while you browse the gallery */
-.lg-confirm { position: sticky; bottom: 12px; z-index: 5; display: flex; justify-content: flex-start; }
+/* the confirmation bar stays reachable while you browse the gallery, clear of the floating chat launcher */
+.lg-confirm { position: sticky; bottom: 14px; z-index: 5; display: flex; width: fit-content; max-width: calc(100% - 210px); }
 .lg-confirm .btn { box-shadow: var(--lg-shadow-up); }
 
+@media (max-width: 899px) {
+  .lg-page { padding-bottom: 48px; }
+  .lg-confirm { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); max-width: calc(100% - 76px); }
+  .lg-confirm .btn { width: 100%; justify-content: center; }
+}
 @media (max-width: 720px) {
   .lg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .lg-card { border-radius: 20px; }
@@ -87,8 +92,6 @@
   .lg-preview { grid-template-columns: 1fr; }
   .lg-preview-art { min-height: 130px; height: 130px; }
   .lg-preview-body { padding: 14px 16px; }
-  .lg-confirm { bottom: 76px; padding-inline-end: 66px; } /* above the bottom navigation, clear of the floating chat button */
-  .lg-confirm .btn { width: 100%; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lg-cloud { animation: none; }

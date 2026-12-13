@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useMemo, useState, type ReactNode } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { ApiError } from './api/client'
 import { settings } from './api/endpoints'
@@ -10,6 +10,7 @@ import { readVisitorLanguage, saveVisitorLanguage, VisitorLangContext } from './
 import { SoundProvider } from './sound/sound'
 import { ToastProvider } from './ui/primitives'
 import { CloudShader } from './ui/CloudShader'
+import { LumoAssistant } from './features/assistant/LumoAssistant'
 import AppLayout from './features/app/AppLayout'
 import LandingPage from './features/landing/LandingPage'
 import LoginPage from './features/landing/LoginPage'
@@ -77,6 +78,23 @@ function LanguageBridge({ children }: { children: ReactNode }) {
   )
 }
 
+function LearnerShell() {
+  return (
+    <>
+      <Outlet />
+      <LumoAssistant />
+    </>
+  )
+}
+
+function PlayerShell() {
+  return (
+    <main id="main" tabIndex={-1} data-lumo-scope>
+      <Outlet />
+    </main>
+  )
+}
+
 export function AppRoutes() {
   return (
     <Suspense fallback={<Splash />}>
@@ -86,21 +104,25 @@ export function AppRoutes() {
         <Route path="/unsubscribe" element={<UnsubscribePage />} />
         <Route path="/onboarding" element={<RequireAuth><RequireLearner><Onboarding /></RequireLearner></RequireAuth>} />
 
-        <Route path="/app" element={<RequireAuth><RequireOnboarded><AppLayout /></RequireOnboarded></RequireAuth>}>
-          <Route index element={<Dashboard />} />
-          <Route path="learn" element={<LearnPath />} />
-          <Route path="learn/unit/:unitId" element={<UnitOverview />} />
-          <Route path="practice" element={<PracticeIndex />} />
-          <Route path="revision" element={<Revision />} />
-          <Route path="vocabulary" element={<Vocabulary />} />
-          <Route path="achievements" element={<Achievements />} />
-          <Route path="speaking" element={<Speaking />} />
-          <Route path="languages" element={<Languages />} />
-          <Route path="settings" element={<Settings />} />
+        <Route element={<RequireAuth><RequireOnboarded><LearnerShell /></RequireOnboarded></RequireAuth>}>
+          <Route path="/app" element={<AppLayout />}>
+            <Route index element={<Dashboard />} />
+            <Route path="learn" element={<LearnPath />} />
+            <Route path="learn/unit/:unitId" element={<UnitOverview />} />
+            <Route path="practice" element={<PracticeIndex />} />
+            <Route path="revision" element={<Revision />} />
+            <Route path="vocabulary" element={<Vocabulary />} />
+            <Route path="achievements" element={<Achievements />} />
+            <Route path="speaking" element={<Speaking />} />
+            <Route path="languages" element={<Languages />} />
+            <Route path="settings" element={<Settings />} />
+          </Route>
+          {/* Full-screen player routes (no sidebar) */}
+          <Route element={<PlayerShell />}>
+            <Route path="/app/learn/unit/:unitId/lesson" element={<LessonPlayer />} />
+            <Route path="/app/practice/:category" element={<PracticeRun />} />
+          </Route>
         </Route>
-        {/* Full-screen player routes (no sidebar) */}
-        <Route path="/app/learn/unit/:unitId/lesson" element={<RequireAuth><RequireOnboarded><LessonPlayer /></RequireOnboarded></RequireAuth>} />
-        <Route path="/app/practice/:category" element={<RequireAuth><RequireOnboarded><PracticeRun /></RequireOnboarded></RequireAuth>} />
 
         <Route path="/admin" element={<RequireAuth><RequireAdmin><AdminLayout /></RequireAdmin></RequireAuth>}>
           <Route index element={<AdminOverview />} />

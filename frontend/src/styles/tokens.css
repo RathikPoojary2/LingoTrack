@@ -3,6 +3,9 @@
 @import '@fontsource/outfit/500.css';
 @import '@fontsource/outfit/600.css';
 @import '@fontsource/outfit/700.css';
+@import '@fontsource/barlow-condensed/700.css';
+@import '@fontsource/barlow-condensed/800.css';
+@import '@fontsource/barlow-condensed/900.css';
 @import '@fontsource/inter/400.css';
 @import '@fontsource/inter/500.css';
 @import '@fontsource/inter/600.css';
@@ -66,6 +69,7 @@
   --focus: 0 0 0 3px #fff, 0 0 0 6px var(--violet-500);
 
   --font-head: 'Outfit', 'Baloo 2', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Outfit', 'Noto Sans Devanagari', system-ui, sans-serif;
   --font-body: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --gutter: 16px;
@@ -87,7 +91,7 @@
 *::before,
 *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; color-scheme: light; }
+html { -webkit-text-size-adjust: 100%; color-scheme: light; overflow-x: clip; }
 
 body {
   margin: 0;
@@ -98,7 +102,7 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 /* The world: a luminous sky behind everything. */
 body::before {

@@ -20,12 +20,14 @@ const GREETING: Record<string, { hello: string; say: string }> = {
   te: { hello: 'నమస్కారం', say: 'నమస్కారం, మిమ్మల్ని కలిసినందుకు సంతోషం!' },
 }
 
+const FOREIGN_PREVIEW_CODES = new Set(['de', 'es', 'fr', 'it', 'ja'])
+
 export function LanguagePreview() {
   const { t } = useI18n()
   const q = useQuery({ queryKey: ['languages'], queryFn: languages.list, staleTime: 5 * 60_000, retry: 1 })
   const list: LanguageOut[] = q.data ?? []
   const [picked, setPicked] = useState<string | null>(null)
-  const learnable = list.filter((l) => l.is_learning_language)
+  const learnable = list.filter((l) => l.is_learning_language && FOREIGN_PREVIEW_CODES.has(l.code))
   const current = learnable.find((l) => l.code === picked) ?? learnable[0]
   const g = current ? GREETING[current.code] : undefined
 

@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+e2e/
+design/
+README.md
+DESIGN.md
+eslint.config.js
+.git/
+.gitignore
+.vscode/
+.idea/
+*.log
+.DS_Store

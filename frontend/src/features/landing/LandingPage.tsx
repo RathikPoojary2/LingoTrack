@@ -8,7 +8,7 @@ import { useVisitorLanguage } from '../../i18n/visitor'
 import { Logo } from '../../ui/Logo'
 import { Mascot, type MascotMood } from '../../ui/Mascot'
 import { SoundToggle } from '../../ui/SoundToggle'
-import { HeroWorld, Sparkles } from '../../ui/scenes'
+import { GravityHero } from './gravity/GravityHero'
 
 // Below-the-fold interactive sections load after the hero so the first paint stays light on phones
 // (the sample lesson brings the drag-and-drop library with it).
@@ -16,14 +16,6 @@ const AdventureMapPreview = lazy(() => import('./AdventureMapPreview').then((m) 
 const LanguagePreview = lazy(() => import('./LanguagePreview').then((m) => ({ default: m.LanguagePreview })))
 const SampleLesson = lazy(() => import('./SampleLesson').then((m) => ({ default: m.SampleLesson })))
 const Placeholder = ({ h }: { h: number }) => <div className="skeleton" style={{ height: h }} role="status" aria-label="Loading" />
-
-const FLOATERS = [
-  { text: 'Hallo', lang: 'de', x: '4%', y: '8%', delay: 0, rot: -6, depth: -12 },
-  { text: 'Danke', lang: 'de', x: '62%', y: '2%', delay: 0.6, rot: 5, depth: -8 },
-  { text: 'Guten Tag', lang: 'de', x: '58%', y: '64%', delay: 1.1, rot: -4, depth: -14 },
-  { text: 'Wasser', lang: 'de', x: '2%', y: '66%', delay: 1.6, rot: 4, depth: -9 },
-  { text: 'Bitte', lang: 'de', x: '36%', y: '86%', delay: 2.1, rot: -3, depth: -11 },
-]
 
 const FEATURES = [
   { icon: Mic, key: 'speak' },
@@ -49,8 +41,6 @@ export default function LandingPage() {
   const signedIn = state.status === 'authenticated'
   const [menu, setMenu] = useState(false)
   const [mood, setMood] = useState<MascotMood>('greeting')
-  const [bubble, setBubble] = useState(0)
-  const bubbles = ['landing.mascot.hi', 'landing.mascot.hi2', 'landing.mascot.hi3', 'landing.mascot.hi4'] as const
 
   const cta = signedIn ? (
     <Link className="btn btn-go btn-lg" to={isAdmin ? '/admin' : '/app'}>{isAdmin ? 'Open admin portal' : t('landing.openApp')}</Link>
@@ -82,42 +72,7 @@ export default function LandingPage() {
       </header>
 
       <main>
-        <section className="hero" id="hero" aria-labelledby="hero-h">
-          <HeroWorld />
-          <Sparkles count={10} />
-          <div className="container hero-in">
-            <div className="hero-copy">
-              <p className="eyebrow">{t('landing.eyebrow')}</p>
-              <h1 id="hero-h">{t('landing.headline')}</h1>
-              <p className="lead">{t('landing.lead')}</p>
-              <div className="row">
-                {cta}
-                <a className="btn btn-soft btn-lg" href="#try">{t('landing.trySample')}</a>
-              </div>
-              <p className="muted small">{t('landing.free')}</p>
-            </div>
-            <div className="hero-art">
-              {FLOATERS.map((f) => (
-                <motion.span key={f.text} className="floater" lang={f.lang} style={{ left: f.x, top: f.y, rotate: f.rot }} animate={{ y: [0, f.depth, 0] }} transition={{ duration: 3.4 + f.depth / -10, delay: f.delay, repeat: Infinity, ease: 'easeInOut' }} aria-hidden>
-                  {f.text}
-                </motion.span>
-              ))}
-              <button
-                type="button"
-                className="hero-mascot"
-                aria-label={t('landing.mascot.label')}
-                onClick={() => { setMood('celebrate'); setBubble((b) => b + 1); setTimeout(() => setMood('greeting'), 1400) }}
-                onPointerEnter={() => setMood('speaking')}
-                onPointerLeave={() => setMood('greeting')}
-              >
-                <Mascot mood={mood} size={240} float />
-              </button>
-              <motion.p key={bubble} className="speech hero-speech" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} role="status">
-                {t(bubbles[bubble % bubbles.length])}
-              </motion.p>
-            </div>
-          </div>
-        </section>
+        <GravityHero cta={cta} mood={mood} onMoodChange={setMood} />
 
         <section className="container l-section" id="languages" aria-labelledby="langs-h">
           <h2 id="langs-h">{t('landing.languages.title')}</h2>

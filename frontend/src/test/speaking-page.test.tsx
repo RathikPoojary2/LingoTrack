@@ -3,6 +3,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { LiveCallbacks } from '../features/speaking/liveSession'
 import { LANDMARKS } from '../features/speaking/landmarks'
+import { formatDuration } from '../features/speaking/SpeakSummary'
 import Speaking from '../features/speaking/Speaking'
 import { mockApi, renderApp } from './utils'
 import { ADVENTURE } from './adventure-fixture'
@@ -385,6 +386,10 @@ describe('Speaking summary', () => {
     const stats = screen.getByRole('region', { name: 'Session numbers' })
     expect(stats).toHaveTextContent('Your turns')
     expect(within(stats).getByText('1')).toBeInTheDocument()
+    expect(within(stats).getByText(/^0:0\d$/)).toBeInTheDocument()
+    expect(formatDuration(47)).toBe('0:47')
+    expect(formatDuration(59.6)).toBe('1:00')
+    expect(formatDuration(3661)).toBe('1:01:01')
     expect(await screen.findByText('Einen Kaffee, bitte')).toBeInTheDocument()
     expect(screen.getByText('Ich habe sehr Hunger')).toBeInTheDocument()
     expect(screen.getByText('Ich möchte bitte einen Kaffee.')).toBeInTheDocument()

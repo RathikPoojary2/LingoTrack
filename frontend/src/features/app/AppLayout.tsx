@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { NavLink, useLocation, useNavigate, useOutlet } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { BookOpen, Globe, LayoutDashboard, LogOut, Map as MapIcon, Mic, RefreshCcw, Settings, Swords } from 'lucide-react'
@@ -7,7 +7,6 @@ import { useI18n } from '../../i18n/i18n'
 import { Logo } from '../../ui/Logo'
 import { SoundToggle } from '../../ui/SoundToggle'
 import { useReducedMotion } from '../../ui/primitives'
-import { LumoAssistant } from '../assistant/LumoAssistant'
 import { Hud } from './Hud'
 import { beginAchievementWatch } from './achievementWatch'
 
@@ -31,7 +30,13 @@ export default function AppLayout() {
     { to: '/app/languages', icon: Globe, label: t('nav.languages') },
     { to: '/app/settings', icon: Settings, label: t('nav.settings') },
   ]
-  const tabs = items.filter((i) => ['/app', '/app/learn', '/app/practice', '/app/revision', '/app/vocabulary', '/app/languages', '/app/settings'].includes(i.to))
+  const tabbarRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const active = tabbarRef.current?.querySelector<HTMLElement>('.tab-link.is-active')
+    if (active && typeof active.scrollIntoView === 'function') {
+      active.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'nearest' })
+    }
+  }, [location.pathname])
 
   return (
     <div className="shell">
@@ -79,14 +84,13 @@ export default function AppLayout() {
         </motion.div>
       </main>
 
-      <nav className="tabbar" aria-label={t('common.mainNav')}>
-        {tabs.map(({ to, end, icon: Icon, label }) => (
+      <nav ref={tabbarRef} className="tabbar" aria-label={t('common.mainNav')}>
+        {items.map(({ to, end, icon: Icon, label }) => (
           <NavLink key={to} to={to} end={end} className={({ isActive }) => `tab-link ${isActive ? 'is-active' : ''}`}>
-            <Icon size={24} aria-hidden /> <span>{label}</span>
+            <Icon size={22} aria-hidden /> <span>{label}</span>
           </NavLink>
         ))}
       </nav>
-      <LumoAssistant />
     </div>
   )
 }

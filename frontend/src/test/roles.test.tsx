@@ -66,11 +66,14 @@ describe('administrators and learners are kept apart', () => {
 })
 
 describe('learner menu', () => {
-  it('has a Languages item instead of Achievements, and no admin shortcut', async () => {
+  it('has a Languages item instead of Achievements, includes Speaking on both desktop and mobile nav, and has no admin shortcut', async () => {
     mockApi(learnerRoutes)
     renderApp(<Routes><Route path="/app" element={<AppLayout />}><Route index element={<p>home</p>} /></Route></Routes>, { route: '/app', withAuth: true })
-    const [side] = await screen.findAllByRole('navigation', { name: 'Main navigation' })
+    const [side, tabbar] = await screen.findAllByRole('navigation', { name: 'Main navigation' })
     expect(within(side).getByRole('link', { name: /Languages/ })).toHaveAttribute('href', '/app/languages')
+    expect(within(side).getByRole('link', { name: /Speaking/ })).toHaveAttribute('href', '/app/speaking')
+    expect(within(tabbar).getByRole('link', { name: /Speaking/ })).toHaveAttribute('href', '/app/speaking')
+    expect(within(tabbar).getAllByRole('link')).toHaveLength(8)
     expect(within(side).queryByRole('link', { name: /Achievements/ })).not.toBeInTheDocument()
     expect(within(side).getByRole('link', { name: /Settings/ })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Admin/ })).not.toBeInTheDocument()

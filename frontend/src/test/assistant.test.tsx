@@ -1,11 +1,12 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { AppRoutes } from '../App'
 import { LumoAssistant } from '../features/assistant/LumoAssistant'
 import { captureSelection, pageKind, placeButton } from '../features/assistant/selection'
 import { en } from '../i18n/locales/en'
 import { hi } from '../i18n/locales/hi'
-import { mockApi, renderApp, type Handler } from './utils'
+import { learner, mockApi, renderApp, type Handler } from './utils'
 
 const LANGS = [
   { code: 'en', name: 'English', native_name: 'English', flag: null, interface_sentence: null, is_interface_language: true, is_learning_language: false },
@@ -89,6 +90,9 @@ describe('selection helpers', () => {
     expect(placeButton({ top: 50, bottom: 70, left: 300, right: 395 }, view, size).left).toBe(400 - 148 - 8) // kept off the right edge
     expect(placeButton({ top: 240, bottom: 260, left: 20, right: 150 }, view, size).top).toBe(240 - 8 - 40) // flipped above
     expect(placeButton({ top: 2, bottom: 22, left: 0, right: 10 }, { width: 400, height: 50 }, size).top).toBeGreaterThanOrEqual(8) // never above the viewport
+    // avoids topbar and bottom tabbar insets on small viewports
+    expect(placeButton({ top: 500, bottom: 520, left: 20, right: 200 }, { width: 375, height: 667 }, size, { top: 64, bottom: 72 }).top).toBeLessThanOrEqual(667 - 40 - 72)
+    expect(placeButton({ top: 10, bottom: 30, left: 20, right: 200 }, { width: 375, height: 667 }, size, { top: 64, bottom: 72 }).top).toBeGreaterThanOrEqual(64)
   })
 
   it('names the kind of page from the route', () => {
@@ -526,5 +530,66 @@ describe('Lumo AI text', () => {
     const keys = Object.keys(en).filter((k) => k.startsWith('lumo.'))
     expect(keys.length).toBeGreaterThan(30)
     for (const k of keys) expect(Object.keys(hi), k).toContain(k)
+  })
+})
+
+describe('Lumo AI in course lessons and practice', () => {
+  it('is available with selection support inside a unit lesson', async () => {
+    mockApi({
+      'GET /auth/me': () => ({ json: learner }),
+      'GET /settings': () => ({ json: SETTINGS }),
+      'GET /languages': () => ({ json: LANGS }),
+      'GET /units/u1': () => ({
+        json: {
+          id: 'u1', slug: 'greetings', title: 'Greetings', goal: 'Say hello', illustration_ref: null, sort_order: 1,
+          is_locked: false, status: 'available', section_id: 's1', intro: 'Welcome to German.',
+          pass_threshold_percent: 70, challenge_question_count: 0, vocabulary: [], sentences: [],
+        },
+      }),
+      'GET /units/u1/questions': () => ({ json: [] }),
+      'POST /units/u1/start': () => ({ json: { unit_id: 'u1', slug: 'greetings', title: 'Greetings', section_id: 's1', section_title: 'Foundation', status: 'in_progress', is_locked: false, passed: false, attempts_count: 0, last_score: null, challenge_question_count: 0 } }),
+    })
+    renderApp(<AppRoutes />, { route: '/app/learn/unit/u1/lesson', withAuth: true })
+    expect(await screen.findByRole('heading', { name: 'Greetings' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Chat with Lumo' })).toBeInTheDocument()
+
+    const intro = screen.getByText('Welcome to German.')
+    const range = document.createRange()
+    range.selectNodeContents(intro)
+    window.getSelection()!.removeAllRanges()
+    window.getSelection()!.addRange(range)
+    act(() => { document.dispatchEvent(new Event('selectionchange')) })
+    expect(await screen.findByRole('button', { name: /Ask Lumo AI/ })).toBeInTheDocument()
+  })
+
+  it('is available with selection support inside a practice session', async () => {
+    mockApi({
+      'GET /auth/me': () => ({ json: learner }),
+      'GET /settings': () => ({ json: SETTINGS }),
+      'GET /languages': () => ({ json: LANGS }),
+      'GET /practice/vocabulary': () => ({
+        json: {
+          questions: [{
+            id: 'q1', type: 'multiple_choice', prompt: 'Pick the German greeting', hint: null,
+            prompt_image_ref: null, prompt_audio_ref: null, difficulty: 1, is_challenge: false,
+            text_language_code: 'de', is_fallback: false,
+            options: [
+              { id: 'o1', text: 'Hallo', image_ref: null, audio_ref: null, side: null },
+              { id: 'o2', text: 'Tschüss', image_ref: null, audio_ref: null, side: null },
+            ],
+          }],
+        },
+      }),
+    })
+    renderApp(<AppRoutes />, { route: '/app/practice/vocabulary', withAuth: true })
+    const prompt = await screen.findByText('Pick the German greeting')
+    expect(screen.getByRole('button', { name: 'Chat with Lumo' })).toBeInTheDocument()
+
+    const range = document.createRange()
+    range.selectNodeContents(prompt)
+    window.getSelection()!.removeAllRanges()
+    window.getSelection()!.addRange(range)
+    act(() => { document.dispatchEvent(new Event('selectionchange')) })
+    expect(await screen.findByRole('button', { name: /Ask Lumo AI/ })).toBeInTheDocument()
   })
 })

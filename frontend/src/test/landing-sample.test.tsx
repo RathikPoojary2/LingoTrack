@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SampleLesson, SAMPLE, isSampleCorrect } from '../features/landing/SampleLesson'
+import { LanguagePreview } from '../features/landing/LanguagePreview'
 import { mockApi, renderApp } from './utils'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -39,5 +40,30 @@ describe('landing sample lesson', () => {
     const line = screen.getByRole('group', { name: /your german sentence/i })
     await userEvent.click(within(line).getByRole('button', { name: /Word 1: möchte/ }))
     expect(within(line).queryByRole('button', { name: /möchte/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('landing language preview', () => {
+  it('shows only the 5 foreign languages in the preview picker', async () => {
+    mockApi({
+      'GET /languages': () => ({
+        json: [
+          { code: 'en', name: 'English', native_name: 'English', flag: null, interface_sentence: null, is_interface_language: true, is_learning_language: true },
+          { code: 'hi', name: 'Hindi', native_name: 'हिन्दी', flag: null, interface_sentence: null, is_interface_language: true, is_learning_language: true },
+          { code: 'de', name: 'German', native_name: 'Deutsch', flag: null, interface_sentence: null, is_interface_language: false, is_learning_language: true },
+          { code: 'es', name: 'Spanish', native_name: 'Español', flag: null, interface_sentence: null, is_interface_language: false, is_learning_language: true },
+          { code: 'fr', name: 'French', native_name: 'Français', flag: null, interface_sentence: null, is_interface_language: false, is_learning_language: true },
+          { code: 'it', name: 'Italian', native_name: 'Italiano', flag: null, interface_sentence: null, is_interface_language: false, is_learning_language: true },
+          { code: 'ja', name: 'Japanese', native_name: '日本語', flag: null, interface_sentence: null, is_interface_language: false, is_learning_language: true },
+          { code: 'ko', name: 'Korean', native_name: '한국어', flag: null, interface_sentence: null, is_interface_language: false, is_learning_language: true },
+          { code: 'ar', name: 'Arabic', native_name: 'العربية', flag: null, interface_sentence: null, is_interface_language: false, is_learning_language: true },
+        ],
+      }),
+    })
+    renderApp(<LanguagePreview />)
+    const group = await screen.findByRole('radiogroup', { name: 'Pick a language to peek at' })
+    const chips = within(group).getAllByRole('radio')
+    expect(chips).toHaveLength(5)
+    expect(chips.map((c) => c.textContent?.trim())).toEqual(['German', 'Spanish', 'French', 'Italian', 'Japanese'])
   })
 })
