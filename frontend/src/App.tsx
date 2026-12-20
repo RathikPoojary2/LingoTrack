@@ -16,6 +16,9 @@ import LandingPage from './features/landing/LandingPage'
 import LoginPage from './features/landing/LoginPage'
 import UnsubscribePage from './features/landing/UnsubscribePage'
 
+const PrivacyPolicyPage = lazy(() => import('./features/legal/PrivacyPolicyPage'))
+const TermsOfServicePage = lazy(() => import('./features/legal/TermsOfServicePage'))
+
 // Heavier or rarely used screens load on demand to keep the first page light on mobile.
 const Onboarding = lazy(() => import('./features/onboarding/Onboarding'))
 const Dashboard = lazy(() => import('./features/app/Dashboard'))
@@ -101,6 +104,8 @@ export function AppRoutes() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+        <Route path="/terms-of-service" element={<TermsOfServicePage />} />
         <Route path="/unsubscribe" element={<UnsubscribePage />} />
         <Route path="/onboarding" element={<RequireAuth><RequireLearner><Onboarding /></RequireLearner></RequireAuth>} />
 

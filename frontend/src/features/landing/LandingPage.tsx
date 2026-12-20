@@ -124,6 +124,8 @@ export default function LandingPage() {
             <a href="#try">{t('landing.nav.try')}</a>
             <a href="#map">{t('landing.nav.map')}</a>
             <a href="#features">{t('landing.nav.features')}</a>
+            <Link to="/privacy-policy">{t('legal.privacy')}</Link>
+            <Link to="/terms-of-service">{t('legal.terms')}</Link>
             <Link to="/login">{t('landing.login')}</Link>
           </nav>
           <p className="small muted">{t('landing.foot.privacy')}</p>

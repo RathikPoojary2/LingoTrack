@@ -58,6 +58,11 @@ export default function LoginPage() {
             <div className="login-google"><GoogleSignIn /></div>
             <p className="login-secure"><ShieldCheck size={16} aria-hidden /> {t('login.secure')}</p>
             <p className="muted small">{t('login.note')}</p>
+            <div className="login-legal">
+              <Link to="/privacy-policy">{t('legal.privacy')}</Link>
+              <span aria-hidden>·</span>
+              <Link to="/terms-of-service">{t('legal.terms')}</Link>
+            </div>
             <Link to="/" className="btn btn-ghost btn-sm">{t('login.back')}</Link>
           </div>
         </motion.div>

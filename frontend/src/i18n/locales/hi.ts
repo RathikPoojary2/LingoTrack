@@ -93,6 +93,8 @@ export const hi: Messages = {
   'landing.cta.title': 'पहले शब्द के लिए तैयार हैं?',
   'landing.cta.lead': 'Google से एक टैप में अपना मुफ़्त खाता बनाइए और एक मिनट से कम में पहला मिशन शुरू कीजिए।',
   'landing.foot.privacy': 'आपका Google खाता सिर्फ़ साइन इन के लिए इस्तेमाल होता है। LingoTrack आपका Google पासवर्ड कभी नहीं देखता।',
+  'legal.privacy': 'गोपनीयता नीति',
+  'legal.terms': 'सेवा की शर्तें',
   'feature.speak.title': 'बोलिए',
   'feature.speak.text': 'ट्यूटर वाक्य बोलता है, आप उसे दोहराते हैं, और ऐप बताता है कि उसने क्या सुना।',
   'feature.solve.title': 'हल कीजिए',

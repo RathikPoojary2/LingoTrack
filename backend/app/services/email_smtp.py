@@ -22,8 +22,8 @@ import smtplib
 import socket
 import ssl
 from email.message import EmailMessage
-from email.utils import formatdate, make_msgid, parseaddr
 
+from app.services.email_mime import build_mime_message, scrub_secrets
 from app.services.email_provider import (
     OutgoingEmail, PermanentEmailError, RecipientRejectedError, SendResult, TemporaryEmailError,
 )
@@ -33,10 +33,7 @@ QUOTA_MARKERS = ("5.4.5", "quota", "rate limit", "too many", "daily user sending
 
 
 def _scrub(text: str, secrets: tuple[str, ...]) -> str:
-    for secret in secrets:
-        if secret:
-            text = text.replace(secret, "***")
-    return " ".join(text.split())[:140]
+    return scrub_secrets(text, secrets)
 
 
 def _phrase(response: bytes | str | None) -> str:
@@ -60,25 +57,7 @@ class SmtpProvider:
 
     # ------------------------------------------------------------------ message
     def _message(self, email: OutgoingEmail) -> EmailMessage:
-        message = EmailMessage()
-        try:
-            message["From"] = self._sender
-            message["To"] = email.to
-            message["Subject"] = email.subject
-            message["Date"] = formatdate(localtime=False)
-            domain = parseaddr(self._sender)[1].rpartition("@")[2] or "localhost"
-            message["Message-ID"] = make_msgid(idstring=email.idempotency_key.replace(" ", "-"), domain=domain)
-            if self._reply_to:
-                message["Reply-To"] = self._reply_to
-            for name, value in email.headers.items():
-                message[name] = value
-        except ValueError:  # a header value containing a line break (injection attempt) is rejected by the email package
-            raise PermanentEmailError("the message has an invalid header and was not sent") from None
-        message.set_content(email.text)                    # text/plain first ...
-        message.add_alternative(email.html, subtype="html")  # ... then text/html: a multipart/alternative message
-        for cid, data in email.inline_images.items():       # images the HTML shows as cid:<id> travel inside the message
-            message.get_body(("html",)).add_related(data, "image", "png", cid=f"<{cid}>", disposition="inline", filename="lumo.png")
-        return message
+        return build_mime_message(self._sender, self._reply_to, email)
 
     # ------------------------------------------------------------------ sending
     def send(self, email: OutgoingEmail) -> SendResult:

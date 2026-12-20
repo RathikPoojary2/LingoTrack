@@ -21,6 +21,14 @@ TIMEOUT_SECONDS = 15.0
 class TemporaryEmailError(Exception):
     """Worth retrying: timeout, rate limit, provider outage."""
 
+    def __init__(self, message: str = "", *, retry_after: int | None = None):
+        super().__init__(message)
+        self.retry_after = retry_after
+
+
+class DailyQuotaExceededError(TemporaryEmailError):
+    """The provider's daily sending cap has been reached; defer cleanly until the next daily window."""
+
 
 class PermanentEmailError(Exception):
     """Retrying cannot help: rejected recipient, bad sender, bad credentials, invalid request."""
@@ -126,6 +134,23 @@ def build_provider(settings: Settings) -> EmailProvider | None:
         return SmtpProvider(
             settings.smtp_host, settings.smtp_port, user, password, settings.email_from, settings.email_reply_to,
             float(settings.smtp_timeout_seconds),
+        )
+    if settings.email_provider == "gmail_api":
+        client_id = (settings.gmail_client_id or "").strip()
+        client_secret = settings.gmail_client_secret.get_secret_value().strip() if settings.gmail_client_secret else ""
+        refresh_token = settings.gmail_refresh_token.get_secret_value().strip() if settings.gmail_refresh_token else ""
+        sender = (settings.gmail_sender_email or "").strip()
+        if not (client_id and client_secret and refresh_token and sender):
+            return None
+        from app.services.email_gmail import GmailApiProvider  # local import: email_gmail builds on error types above
+
+        return GmailApiProvider(
+            client_id=client_id,
+            client_secret=client_secret,
+            refresh_token=refresh_token,
+            sender=sender,
+            reply_to=settings.email_reply_to,
+            timeout=float(settings.gmail_timeout_seconds),
         )
     if settings.email_provider != "resend":
         return None

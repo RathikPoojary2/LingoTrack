@@ -13,11 +13,12 @@ Design (small on purpose, no queue server):
 """
 import logging
 import re
+import threading
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import func, select, update
+from sqlalchemy import func, or_, select, text, update
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
@@ -30,7 +31,8 @@ from app.models.user import STATUS_ACTIVE, User
 from app.services import email_templates
 from app.services.email_events import Event
 from app.services.email_provider import (
-    EmailProvider, OutgoingEmail, PermanentEmailError, RecipientRejectedError, TemporaryEmailError, build_provider,
+    DailyQuotaExceededError, EmailProvider, OutgoingEmail, PermanentEmailError, RecipientRejectedError,
+    TemporaryEmailError, build_provider,
 )
 from app.services.email_tokens import unsubscribe_page_url, unsubscribe_post_url
 
@@ -40,12 +42,44 @@ RETRY_DELAYS_S = (60, 300, 1800, 7200)  # wait before attempt 2, 3, 4, 5 ...
 STALE_SENDING = timedelta(minutes=10)    # a "sending" row this old belongs to a crashed worker
 _ADDRESS = re.compile(r"^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]{2,}$")
 NONESSENTIAL = (CATEGORY_ACHIEVEMENT, CATEGORY_REMINDER)
+_GMAIL_QUOTA_LOCK_KEY = 7420819
+_gmail_quota_lock = threading.Lock()
 
 _executor: ThreadPoolExecutor | None = None
 
 
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def _utc_day_bounds(now: datetime) -> tuple[datetime, datetime]:
+    utc_now = now.astimezone(timezone.utc) if now.tzinfo else now.replace(tzinfo=timezone.utc)
+    start = utc_now.replace(hour=0, minute=0, second=0, microsecond=0)
+    return start, start + timedelta(days=1)
+
+
+def gmail_daily_used(db: Session, now: datetime | None = None, *, exclude_id: uuid.UUID | None = None) -> int:
+    """Count persistent Gmail API sends accepted today plus active in-flight reservations."""
+    now = now or utcnow()
+    day_start, day_end = _utc_day_bounds(now)
+    stale_before = now - STALE_SENDING
+    in_flight = (EmailDelivery.status == "sending") & (EmailDelivery.updated_at >= stale_before)
+    if exclude_id is not None:
+        in_flight = in_flight & (EmailDelivery.id != exclude_id)
+    return int(
+        db.scalar(
+            select(func.count())
+            .select_from(EmailDelivery)
+            .where(
+                EmailDelivery.provider == "gmail_api",
+                or_(
+                    (EmailDelivery.accepted_at >= day_start) & (EmailDelivery.accepted_at < day_end),
+                    in_flight,
+                ),
+            )
+        )
+        or 0
+    )
 
 
 def _aware(value: datetime | None) -> datetime | None:
@@ -174,7 +208,7 @@ def _outgoing(row: EmailDelivery, user: User | None, settings: Settings) -> tupl
     page = post = None
     if nonessential and row.user_id is not None:
         page, post = unsubscribe_page_url(row.user_id, settings), unsubscribe_post_url(row.user_id, settings)
-    inline = settings.email_provider == "smtp"  # SMTP has no hosted image: the mascot is attached inside the message
+    inline = settings.email_provider in ("smtp", "gmail_api")  # inline MIME images work even when APP_BASE_URL is localhost
     rendered = email_templates.render(row.template, row.payload, settings, unsubscribe_url=page, inline_lumo=inline)
     headers = {"List-Unsubscribe": f"<{post}>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"} if post else {}
     return OutgoingEmail(
@@ -203,6 +237,28 @@ def _short(message: str) -> str:
     return re.sub(r"\s+", " ", message)[:400]
 
 
+def _reserve_gmail_slot(db: Session, row: EmailDelivery, limit: int, now: datetime) -> bool:
+    """Atomically reserve one Gmail daily quota slot across threads and PostgreSQL worker processes."""
+    with _gmail_quota_lock:
+        if db.get_bind().dialect.name == "postgresql":
+            db.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": _GMAIL_QUOTA_LOCK_KEY})
+        used = gmail_daily_used(db, now, exclude_id=row.id)
+        if used >= limit:
+            day_end = _utc_day_bounds(now)[1]
+            row.attempts = max(0, row.attempts - 1)
+            row.provider = None
+            row.status = "retrying"
+            row.next_attempt_at = day_end
+            row.last_error = f"Gmail daily sending limit reached ({limit}/day); deferred until next UTC day"
+            row.updated_at = now
+            db.commit()
+            return False
+        row.provider = "gmail_api"
+        row.updated_at = now
+        db.commit()
+        return True
+
+
 def deliver(
     db: Session, delivery_id: uuid.UUID, settings: Settings | None = None, provider: EmailProvider | None = None,
     now: datetime | None = None,
@@ -217,9 +273,12 @@ def deliver(
     db.refresh(row)  # the claim was a bulk UPDATE: reload what it wrote
     user = db.get(User, row.user_id) if row.user_id else None
 
-    def finish(status: str, error: str | None = None, retry_in: int | None = None) -> str:
+    def finish(status: str, error: str | None = None, retry_in: int | None = None, retry_at: datetime | None = None) -> str:
         row.status, row.last_error, row.updated_at = status, error and _short(error), now
-        row.next_attempt_at = now + timedelta(seconds=retry_in) if retry_in is not None else None
+        if retry_at is not None:
+            row.next_attempt_at = retry_at
+        else:
+            row.next_attempt_at = now + timedelta(seconds=retry_in) if retry_in is not None else None
         db.commit()
         return status
 
@@ -241,17 +300,28 @@ def deliver(
         logger.exception("Email template %s failed to render for delivery %s", row.template, row.id)
         return finish("failed", "the email could not be rendered")
     row.subject = rendered.subject
+    if provider.name == "gmail_api" and not _reserve_gmail_slot(db, row, settings.gmail_daily_limit, now):
+        return "retrying"
     try:
         result = provider.send(email)
+    except DailyQuotaExceededError as exc:
+        row.attempts = max(0, row.attempts - 1)
+        row.provider = None
+        return finish("retrying", str(exc), retry_at=_utc_day_bounds(now)[1])
     except TemporaryEmailError as exc:
+        row.provider = None
         if row.attempts >= settings.email_max_attempts:
             return finish("failed", f"gave up after {row.attempts} attempts: {exc}")
         delay = RETRY_DELAYS_S[min(row.attempts - 1, len(RETRY_DELAYS_S) - 1)]
+        if exc.retry_after:
+            delay = max(delay, exc.retry_after)
         return finish("retrying", str(exc), retry_in=delay)
     except RecipientRejectedError as exc:
+        row.provider = None
         insert_ignore(db, EmailSuppression, [{"email": row.recipient_email, "reason": "bounce"}], ["email"])
         return finish("failed", str(exc))
     except PermanentEmailError as exc:
+        row.provider = None
         return finish("failed", str(exc))
     row.provider, row.provider_message_id, row.accepted_at = result.provider, result.message_id, now
     return finish("accepted")

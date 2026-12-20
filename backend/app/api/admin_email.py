@@ -40,7 +40,7 @@ def overview(db: Session = Depends(get_db), settings: Settings = Depends(get_set
     disabled = settings.disabled_templates
     return AdminEmailOverview(
         provider=AdminProvider(
-            name=settings.email_provider, configured=build_provider(settings) is not None, sender=settings.email_from,
+            name=settings.email_provider, configured=build_provider(settings) is not None, sender=settings.effective_email_sender,
             webhook_secret_set=bool(settings.resend_webhook_secret and settings.resend_webhook_secret.get_secret_value()),
             app_base_url=settings.app_base_url, confirms_delivery=CONFIRMS_DELIVERY.get(settings.email_provider, False),
         ),

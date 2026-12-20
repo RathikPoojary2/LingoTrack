@@ -64,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "run":
         provider = build_provider(settings)
         if provider is None:
-            print("Email is not configured (set EMAIL_PROVIDER to resend or smtp, with that provider's credentials); nothing to send.")
+            print("Email is not configured (set EMAIL_PROVIDER to gmail_api, resend or smtp, with that provider's credentials); nothing to send.")
             return 0
         with get_sessionmaker()() as db:
             print(email_service.run_due(db, settings, provider, limit=args.limit))
@@ -85,17 +85,25 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "send-test":
         provider = build_provider(settings)
         if provider is None:
-            print("error: email is not configured (set EMAIL_PROVIDER to resend or smtp, with that provider's credentials)", file=sys.stderr)
+            print("error: email is not configured (set EMAIL_PROVIDER to gmail_api, resend or smtp, with that provider's credentials)", file=sys.stderr)
             return 2
         if not args.yes_send_real_email:
             print("error: this sends a real email; add --yes-send-real-email to confirm", file=sys.stderr)
             return 2
+        if settings.email_provider == "gmail_api":
+            try:
+                with get_sessionmaker()() as db:
+                    if email_service.gmail_daily_used(db) >= settings.gmail_daily_limit:
+                        print(f"error: Gmail daily sending limit reached ({settings.gmail_daily_limit}/day)", file=sys.stderr)
+                        return 1
+            except Exception:  # noqa: BLE001 - offline CLI usage without DB still sends controlled test email cleanly
+                pass
         # The welcome email has no made-up numbers, so it is sent as the real thing; other templates stay labelled as samples.
         real = args.template == "welcome"
         payload = dict(email_templates.SAMPLE_PAYLOADS[args.template])
         if real:
             payload["recipient_name"] = args.name
-        inline = settings.email_provider == "smtp"
+        inline = settings.email_provider in ("smtp", "gmail_api")
         rendered = email_templates.render(args.template, payload, settings, sample=not real, inline_lumo=inline)
         try:
             result = provider.send(OutgoingEmail(

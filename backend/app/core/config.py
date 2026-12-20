@@ -54,7 +54,7 @@ class Settings(BaseSettings):
     # default) events are recorded as "skipped" and nothing is sent, and no other feature is affected.
     # Public URL of the React app. Every link in an email is built from it (validated: http(s), no path, no trailing slash).
     app_base_url: str = "http://localhost:5173"
-    email_provider: Literal["disabled", "resend", "smtp"] = "disabled"
+    email_provider: Literal["disabled", "resend", "smtp", "gmail_api"] = "disabled"
     # SMTP (for example Gmail): STARTTLS on port 587 with a verified certificate. For Gmail use an APP PASSWORD (Google account,
     # 2-Step Verification on), never the account password. Server-side only; never logged, never shown in the admin portal.
     smtp_host: str = "smtp.gmail.com"
@@ -62,6 +62,13 @@ class Settings(BaseSettings):
     smtp_username: str | None = None
     smtp_password: SecretStr | None = None
     smtp_timeout_seconds: int = 20
+    # Gmail API (HTTPS with OAuth2 refresh token and gmail.send scope). Server-side only; never logged or returned to clients.
+    gmail_client_id: str | None = None
+    gmail_client_secret: SecretStr | None = None
+    gmail_refresh_token: SecretStr | None = None
+    gmail_sender_email: str | None = None
+    gmail_daily_limit: int = 400
+    gmail_timeout_seconds: int = 15
     resend_api_key: SecretStr | None = None
     # Resend webhook signing secret ("whsec_..."); without it the webhook endpoint rejects every request.
     resend_webhook_secret: SecretStr | None = None
@@ -139,7 +146,7 @@ class Settings(BaseSettings):
             raise ValueError("APP_BASE_URL must be an origin such as https://app.example.com (no path, query or fragment)")
         return f"{parts.scheme}://{parts.netloc}"
 
-    @field_validator("email_from", "email_reply_to")
+    @field_validator("email_from", "email_reply_to", "gmail_sender_email")
     @classmethod
     def _email_header_safe(cls, value: str | None) -> str | None:
         if value is None or value.strip() == "":
@@ -176,11 +183,28 @@ class Settings(BaseSettings):
             raise ValueError("SMTP_USERNAME must be a single line without spaces")
         return value
 
-    @field_validator("smtp_timeout_seconds")
+    @field_validator("smtp_timeout_seconds", "gmail_timeout_seconds")
     @classmethod
-    def _smtp_timeout_valid(cls, value: int) -> int:
+    def _smtp_timeout_valid(cls, value: int, info) -> int:
         if not 3 <= value <= 120:
-            raise ValueError("SMTP_TIMEOUT_SECONDS must be between 3 and 120")
+            raise ValueError(f"{info.field_name.upper()} must be between 3 and 120")
+        return value
+
+    @field_validator("gmail_client_id")
+    @classmethod
+    def _gmail_client_id_safe(cls, value: str | None) -> str | None:
+        if value is None or value.strip() == "":
+            return None
+        value = value.strip()
+        if re.search(r"[\r\n\x00\s]", value) or len(value) > 256:
+            raise ValueError("GMAIL_CLIENT_ID must be a single line without spaces")
+        return value
+
+    @field_validator("gmail_daily_limit")
+    @classmethod
+    def _gmail_daily_limit_valid(cls, value: int) -> int:
+        if value < 1 or value > 10000:
+            raise ValueError("GMAIL_DAILY_LIMIT must be between 1 and 10000")
         return value
 
     @field_validator("email_inactivity_days", "email_inactivity_min_gap_days", "email_inactivity_max_age_days", "email_max_attempts", "email_max_nonessential_per_day")
@@ -247,6 +271,12 @@ class Settings(BaseSettings):
         if self.cookie_samesite == "none" and not self.cookie_secure:
             raise ValueError("COOKIE_SAMESITE=none requires COOKIE_SECURE=true")
         return self
+
+    @property
+    def effective_email_sender(self) -> str:
+        if self.email_provider == "gmail_api" and self.gmail_sender_email:
+            return self.gmail_sender_email
+        return self.email_from
 
     @property
     def migration_database_url(self) -> str:

@@ -94,6 +94,8 @@ export const en = {
   'landing.cta.title': 'Ready for your first word?',
   'landing.cta.lead': 'Create your free account in one tap with Google and start your first mission in under a minute.',
   'landing.foot.privacy': 'Your Google account is used only to sign you in. LingoTrack never sees your Google password.',
+  'legal.privacy': 'Privacy Policy',
+  'legal.terms': 'Terms of Service',
   'feature.speak.title': 'Speak',
   'feature.speak.text': 'A tutor says the phrase, you say it back, and the app tells you what it heard.',
   'feature.solve.title': 'Solve',
