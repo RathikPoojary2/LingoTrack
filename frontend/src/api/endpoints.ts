@@ -4,8 +4,18 @@ import type * as T from './types'
 export const auth = {
   me: () => request<T.UserProfile>('/auth/me', { quiet401: true }),
   google: (credential: string) =>
-    request<T.UserProfile>('/auth/google', { method: 'POST', body: { credential }, quiet401: true }),
-  logout: () => request<void>('/auth/logout', { method: 'POST', quiet401: true }),
+    request<T.UserProfile>('/auth/google', { method: 'POST', body: { credential }, quiet401: true, skipAuthRefresh: true }),
+  googleNative: (credential: string) =>
+    request<T.NativeAuthResponse>('/auth/google/native', { method: 'POST', body: { credential }, quiet401: true, skipAuthRefresh: true }),
+  refreshNative: (refresh_token: string) =>
+    request<T.NativeAuthResponse>('/auth/native/refresh', { method: 'POST', body: { refresh_token }, quiet401: true, skipAuthRefresh: true }),
+  logout: (refresh_token?: string | null) =>
+    request<void>('/auth/logout', {
+      method: 'POST',
+      ...(refresh_token ? { body: { refresh_token } } : {}),
+      quiet401: true,
+      skipAuthRefresh: true,
+    }),
 }
 
 export const languages = { list: () => request<T.LanguageOut[]>('/languages') }
@@ -73,6 +83,13 @@ export const speaking = {
   reviewStream: (body: T.SpeakingFeedbackRequest, onEvent: (name: string, data: unknown) => void, signal?: AbortSignal) =>
     requestEventStream('/speaking/review', body, onEvent, signal),
   feedback: (body: T.SpeakingFeedbackRequest) => request<T.SpeakingFeedback>('/speaking/feedback', { method: 'POST', body }),
+  createJournal: (body: T.SpeakingJournalCreateRequest) =>
+    request<T.SpeakingJournalEntry>('/speaking/journal', { method: 'POST', body }),
+  journalList: (q: { limit?: number; offset?: number } = {}) =>
+    request<T.SpeakingJournalListOut>('/speaking/journal', { query: q }),
+  journalEntry: (id: string) => request<T.SpeakingJournalEntry>(`/speaking/journal/${id}`),
+  retryJournal: (id: string) =>
+    request<T.SpeakingJournalEntry>(`/speaking/journal/${id}/retry`, { method: 'POST' }),
 }
 
 export const assistant = {

@@ -573,8 +573,8 @@ describe('Session review and Speaking Journal', () => {
     api()
     const user = userEvent.setup()
     render('/?area=journal')
-    expect(await screen.findByRole('heading', { name: 'Speaking Journal' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Your journal is empty' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Your journal is empty' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Speaking Journal' })).toBeInTheDocument()
     expect(screen.getByText(/No finished conversations yet/)).toBeInTheDocument()
     expect(document.querySelector('.sk-journal-empty svg')).not.toBeNull()
     expect(document.querySelector('.sk-timeline')).toBeNull() // no invented history
@@ -866,6 +866,7 @@ describe('The review team', () => {
       if (path === '/settings') return json(SETTINGS)
       if (path === '/courses') return json([])
       if (path === '/speaking/session') return json(SESSION)
+      if (path === '/speaking/journal') return new Response(JSON.stringify({ detail: 'Not found' }), { status: 404 })
       const body = new ReadableStream<Uint8Array>({
         async start(controller) {
           controller.enqueue(encoder.encode(all.slice(0, 2).join(''))) // start + analyst
@@ -1039,6 +1040,60 @@ describe('The setup step has no empty block', () => {
     render('/?area=quests&quest=village-merchant')
     await screen.findByRole('region', { name: 'Your quest' })
     expect(document.querySelector('.ad-right')).toBeNull()
+  })
+})
+
+describe('Persistent Speaking Journal API integration', () => {
+  it('saves finished sessions via POST /speaking/journal and restores persisted history on /?area=journal', async () => {
+    const savedEntry = {
+      id: 'j-entry-1',
+      client_session_id: 'sess-client-1',
+      language_code: 'de',
+      language_name: 'German',
+      level: 'A1',
+      scenario: 'free',
+      mode: 'quest',
+      character_id: 'jack',
+      quest_id: 'village-merchant',
+      duration_seconds: 18,
+      learner_turns: 1,
+      turns: [
+        { speaker: 'tutor', text: 'Willkommen!' },
+        { speaker: 'learner', text: 'Ich möchte einen Apfel' },
+      ],
+      status: 'completed',
+      agent_states: { planned: ['analyst', 'quest', 'practice', 'coach'], state: { analyst: 'done', quest: 'done', practice: 'skipped', coach: 'done' }, parts: {}, next_activity: { kind: 'quest', quest_id: 'harbour-hotel' } },
+      feedback: REVIEW,
+      error_message: null,
+      finished_at: '2026-12-23T17:00:00Z',
+      created_at: '2026-12-23T17:00:00Z',
+      updated_at: '2026-12-23T17:00:01Z',
+    }
+    const { calls } = api({
+      'POST /speaking/journal': () => ({ json: { ...savedEntry, status: 'processing', feedback: null } }),
+      'GET /speaking/journal/j-entry-1': () => ({ json: savedEntry }),
+      'GET /speaking/journal': () => ({ json: { items: [savedEntry], total: 1 } }),
+    })
+
+    const user = userEvent.setup()
+    render('/?area=quests&quest=village-merchant')
+    await user.click(await screen.findByRole('button', { name: 'Start quest' }))
+    await waitFor(() => expect(live.started).toBe(1))
+    fire(() => live.cb!.onStatus('live'))
+    fire(() => live.cb!.onCaption('you', 'Ich möchte einen Apfel', false))
+    fire(() => live.cb!.onCaption('you', '', true))
+    await user.click(screen.getByRole('button', { name: /End conversation/ }))
+
+    expect(await screen.findByRole('heading', { name: /Quest result: Buy something from the merchant/ })).toBeInTheDocument()
+    const createdCall = calls.find((c) => c.method === 'POST' && c.path === '/speaking/journal')
+    expect(createdCall).toBeDefined()
+    expect((createdCall!.body as Record<string, unknown>).client_session_id).toBeTruthy()
+
+    journal.clear()
+    await user.click(screen.getByRole('button', { name: 'Change language or situation' }))
+    await user.click(await screen.findByRole('button', { name: 'Speaking Journal' }))
+    expect(await screen.findByText(/Your speaking conversations and reviews are saved/)).toBeInTheDocument()
+    expect(await screen.findByRole('article', { name: 'Latest conversation' })).toHaveTextContent('with Jack Sparrow')
   })
 })
 

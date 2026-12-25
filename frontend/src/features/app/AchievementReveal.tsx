@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useI18n } from '../../i18n/i18n'
 import type { AchievementItem } from '../../api/types'
+import { registerBackOverlay } from '../../platform/nativeLifecycle'
 import { Mascot } from '../../ui/Mascot'
 import { AnimatedNumber, Confetti } from '../../ui/primitives'
 import { AchievementIcon } from './AchievementIcon'
@@ -18,11 +19,16 @@ export function AchievementReveal({ items, xp, onDone }: { items: AchievementIte
   const item = items[index]
 
   useEffect(() => {
+    if (!item) return
     button.current?.focus()
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onDone() }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onDone, index])
+    const unregisterOverlay = registerBackOverlay(onDone)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      unregisterOverlay()
+    }
+  }, [onDone, index, item])
 
   if (!item) return null
   const last = index >= items.length - 1

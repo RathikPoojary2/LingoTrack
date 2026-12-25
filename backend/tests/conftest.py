@@ -8,6 +8,9 @@ os.environ.pop("DATABASE_URL_DIRECT", None)
 os.environ["GOOGLE_CLIENT_ID"] = "test-client-id.apps.googleusercontent.com"
 os.environ["JWT_SECRET"] = "test-secret-test-secret-test-secret-0123456789"
 os.environ["ACCESS_TOKEN_EXPIRE_MINUTES"] = "60"
+os.environ["NATIVE_ACCESS_TOKEN_EXPIRE_MINUTES"] = "15"
+os.environ["NATIVE_REFRESH_TOKEN_EXPIRE_DAYS"] = "30"
+os.environ["NATIVE_REFRESH_MAX_LIFETIME_DAYS"] = "90"
 os.environ["COOKIE_SECURE"] = "false"  # TestClient talks plain http
 os.environ["COOKIE_SAMESITE"] = "lax"
 # Never let a developer's real .env leak into tests: no real translation key (so no test can spend quota) and no CORS.

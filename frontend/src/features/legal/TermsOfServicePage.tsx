@@ -31,7 +31,7 @@ export default function TermsOfServicePage() {
         <h2>1. Acceptance of Terms</h2>
         <p>
           By accessing or using LingoTrack at{' '}
-          <a href="https://lingo-track-lake.vercel.app">https://lingo-track-lake.vercel.app</a>, you agree to be bound by these
+          <a href="https://lingo-track-lake.vercel.app" target="_blank" rel="noopener noreferrer">https://lingo-track-lake.vercel.app</a>, you agree to be bound by these
           Terms of Service and our <Link to="/privacy-policy">Privacy Policy</Link>. LingoTrack is operated as an independent
           project in India. If you do not agree to these terms, please do not use the service.
         </p>

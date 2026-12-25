@@ -1,4 +1,13 @@
-import { API_BASE_URL } from '../config'
+import { isNativePlatform, resolveApiBaseUrl } from '../config'
+import {
+  getActiveBearerToken,
+  hasUsableRefreshSession,
+  refreshNativeSessionWithOutcome,
+  shouldProactivelyRefresh,
+} from '../auth/nativeSession'
+
+/** Generous enough for Render free-tier cold starts (~45 s) while preventing stalled mobile sockets from hanging forever. */
+export const DEFAULT_REQUEST_TIMEOUT_MS = 60_000
 
 /** A failed API call, normalised so screens can show a useful message and decide whether to offer a retry. */
 export class ApiError extends Error {
@@ -51,6 +60,9 @@ function describe(status: number, body: unknown): { message: string; fields: Rec
     return { message: first ?? 'Some of the information is not valid.', fields }
   }
   if (status === 429) return { message: 'Too many requests. Please wait a moment.', fields: {} }
+  if (status === 502 || status === 503 || status === 504) {
+    return { message: 'The server is waking up or temporarily unavailable. Please try again in a moment.', fields: {} }
+  }
   if (status >= 500) return { message: 'Something went wrong on our side. Please try again.', fields: {} }
   return { message: 'The request could not be completed.', fields: {} }
 }
@@ -62,6 +74,74 @@ export interface RequestOptions {
   signal?: AbortSignal
   /** Skip the global "session expired" handling (used by the initial /auth/me probe and sign-in). */
   quiet401?: boolean
+  /** Do not attempt transparent native token refresh on 401 (used by auth/login/refresh/logout itself). */
+  skipAuthRefresh?: boolean
+  /** Request timeout in milliseconds; defaults to DEFAULT_REQUEST_TIMEOUT_MS (0 disables). */
+  timeoutMs?: number
+}
+
+function createAbortBridge(callerSignal?: AbortSignal, timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS) {
+  const controller = new AbortController()
+  let timedOut = false
+  const onCallerAbort = () => controller.abort(callerSignal?.reason)
+  if (callerSignal) {
+    if (callerSignal.aborted) controller.abort(callerSignal.reason)
+    else callerSignal.addEventListener('abort', onCallerAbort, { once: true })
+  }
+  const timer =
+    timeoutMs > 0
+      ? setTimeout(() => {
+          timedOut = true
+          controller.abort(new DOMException('Request timed out', 'TimeoutError'))
+        }, timeoutMs)
+      : null
+
+  return {
+    signal: controller.signal,
+    wasTimeout: () => timedOut,
+    cleanup: () => {
+      if (timer !== null) clearTimeout(timer)
+      callerSignal?.removeEventListener('abort', onCallerAbort)
+    },
+  }
+}
+
+async function fetchApi(url: string, init: RequestInit, callerSignal?: AbortSignal, timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS): Promise<Response> {
+  const bridge = createAbortBridge(callerSignal, timeoutMs)
+  try {
+    return await fetch(url, { ...init, credentials: 'include', signal: bridge.signal })
+  } catch (err) {
+    if (bridge.wasTimeout()) {
+      throw new ApiError(0, 'The server is taking too long to respond (it may be waking up). Please try again.', { network: true })
+    }
+    if ((err as Error).name === 'AbortError' || callerSignal?.aborted) throw err
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      throw new ApiError(0, 'You appear to be offline. Check your internet connection and try again.', { network: true })
+    }
+    throw new ApiError(0, 'Cannot reach the server. Check your connection and try again.', { network: true })
+  } finally {
+    bridge.cleanup()
+  }
+}
+
+function buildHeaders(extra?: Record<string, string>): Record<string, string> | undefined {
+  const headers: Record<string, string> = { ...(extra ?? {}) }
+  if (isNativePlatform()) {
+    const token = getActiveBearerToken()
+    if (token) headers.Authorization = `Bearer ${token}`
+  }
+  return Object.keys(headers).length > 0 ? headers : undefined
+}
+
+async function maybeProactivelyRefresh(
+  skipAuthRefresh?: boolean,
+): Promise<'none' | 'refreshed' | 'transient' | 'revoked'> {
+  if (skipAuthRefresh || !isNativePlatform() || !shouldProactivelyRefresh()) return 'none'
+  const outcome = await refreshNativeSessionWithOutcome()
+  if (outcome === 'transient' && !getActiveBearerToken()) {
+    throw new ApiError(0, 'Cannot reach the server to refresh your session. Please try again.', { network: true })
+  }
+  return outcome
 }
 
 export async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
@@ -70,20 +150,32 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
     if (v !== undefined && v !== null && v !== '') params.set(k, String(v))
   }
   const qs = params.toString()
-  const url = `${API_BASE_URL}${path}${qs ? `?${qs}` : ''}`
+  const url = `${resolveApiBaseUrl()}${path}${qs ? `?${qs}` : ''}`
 
-  let res: Response
-  try {
-    res = await fetch(url, {
-      method: opts.method ?? 'GET',
-      credentials: 'include',
-      headers: opts.body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
-      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-      signal: opts.signal,
-    })
-  } catch (err) {
-    if ((err as Error).name === 'AbortError') throw err
-    throw new ApiError(0, 'Cannot reach the server. Check your connection and try again.', { network: true })
+  const proactive = await maybeProactivelyRefresh(opts.skipAuthRefresh)
+
+  const exec = () =>
+    fetchApi(
+      url,
+      {
+        method: opts.method ?? 'GET',
+        headers: buildHeaders(opts.body !== undefined ? { 'Content-Type': 'application/json' } : undefined),
+        body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+      },
+      opts.signal,
+      opts.timeoutMs,
+    )
+
+  let res = await exec()
+  if (proactive === 'none' && res.status === 401 && !opts.skipAuthRefresh && isNativePlatform() && hasUsableRefreshSession()) {
+    const outcome = await refreshNativeSessionWithOutcome()
+    if (outcome === 'refreshed') {
+      res = await exec()
+    } else if (outcome === 'transient') {
+      throw new ApiError(0, 'Cannot reach the server to refresh your session. Please try again.', { network: true })
+    }
+  } else if (proactive === 'transient' && res.status === 401) {
+    throw new ApiError(0, 'Cannot reach the server to refresh your session. Please try again.', { network: true })
   }
 
   if (res.status === 204) return undefined as T
@@ -112,15 +204,31 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
 export async function requestEventStream(
   path: string, body: unknown, onEvent: (name: string, data: unknown) => void, signal?: AbortSignal,
 ): Promise<void> {
-  let res: Response
-  try {
-    res = await fetch(`${API_BASE_URL}${path}`, {
-      method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' }, body: JSON.stringify(body), signal,
-    })
-  } catch (err) {
-    if ((err as Error).name === 'AbortError') throw err
-    throw new ApiError(0, 'Cannot reach the server. Check your connection and try again.', { network: true })
+  const proactive = await maybeProactivelyRefresh(false)
+
+  const exec = () =>
+    fetchApi(
+      `${resolveApiBaseUrl()}${path}`,
+      {
+        method: 'POST',
+        headers: buildHeaders({ 'Content-Type': 'application/json', Accept: 'text/event-stream' }),
+        body: JSON.stringify(body),
+      },
+      signal,
+    )
+
+  let res = await exec()
+  if (proactive === 'none' && res.status === 401 && isNativePlatform() && hasUsableRefreshSession()) {
+    const outcome = await refreshNativeSessionWithOutcome()
+    if (outcome === 'refreshed') {
+      res = await exec()
+    } else if (outcome === 'transient') {
+      throw new ApiError(0, 'Cannot reach the server to refresh your session. Please try again.', { network: true })
+    }
+  } else if (proactive === 'transient' && res.status === 401) {
+    throw new ApiError(0, 'Cannot reach the server to refresh your session. Please try again.', { network: true })
   }
+
   if (!res.ok) {
     const failure: unknown = await res.json().catch(() => null)
     const { message, fields } = describe(res.status, failure)

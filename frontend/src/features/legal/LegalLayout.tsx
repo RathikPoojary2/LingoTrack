@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, Shield, FileText } from 'lucide-react'
 import { useAuth } from '../../auth/auth'
 import { homePath } from '../../auth/guards'
+import { isNativePlatform } from '../../config'
 import { useI18n } from '../../i18n/i18n'
 import { Logo } from '../../ui/Logo'
 import { SoundToggle } from '../../ui/SoundToggle'
@@ -39,6 +40,9 @@ export function LegalLayout({
   const { state, user, isAdmin } = useAuth()
   const signedIn = state.status === 'authenticated'
   const appTarget = isAdmin ? '/admin' : homePath(user)
+  const native = isNativePlatform()
+  const backTarget = native ? (signedIn ? appTarget : '/login') : '/'
+  const backLabel = native && !signedIn ? t('legal.backToSignIn') : 'Back to LingoTrack'
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -57,7 +61,7 @@ export function LegalLayout({
 
       <header className="l-nav">
         <div className="container l-nav-in">
-          <Logo />
+          <Logo to={backTarget} />
           <nav className="legal-nav-links" aria-label="Legal navigation">
             <Link
               to="/privacy-policy"
@@ -76,20 +80,22 @@ export function LegalLayout({
               <span>{t('legal.terms')}</span>
             </Link>
           </nav>
-          <div className="l-actions">
-            <SoundToggle />
-            <Link to={signedIn ? appTarget : '/login'} className="btn btn-go btn-sm">
-              {signedIn ? t('landing.openApp') : t('landing.login')}
-            </Link>
-          </div>
+          {!native && (
+            <div className="l-actions">
+              <SoundToggle />
+              <Link to={signedIn ? appTarget : '/login'} className="btn btn-go btn-sm">
+                {signedIn ? t('landing.openApp') : t('landing.login')}
+              </Link>
+            </div>
+          )}
         </div>
       </header>
 
       <main id="legal-main" className="container legal-shell" tabIndex={-1}>
         <div className="legal-breadcrumb">
-          <Link to="/" className="btn btn-soft btn-sm">
+          <Link to={backTarget} className="btn btn-soft btn-sm">
             <ArrowLeft size={16} aria-hidden />
-            <span>Back to LingoTrack</span>
+            <span>{backLabel}</span>
           </Link>
         </div>
 
@@ -141,19 +147,21 @@ export function LegalLayout({
         </article>
       </main>
 
-      <footer className="l-foot">
-        <div className="container l-foot-in">
-          <Logo />
-          <nav aria-label="Footer">
-            <Link to="/">{t('login.back')}</Link>
-            <Link to="/privacy-policy">{t('legal.privacy')}</Link>
-            <Link to="/terms-of-service">{t('legal.terms')}</Link>
-            <Link to={signedIn ? appTarget : '/login'}>{signedIn ? t('landing.openApp') : t('landing.login')}</Link>
-            <a href="mailto:rathikpoojary948@gmail.com">Contact</a>
-          </nav>
-          <p className="small muted">{t('landing.foot.privacy')}</p>
-        </div>
-      </footer>
+      {!native && (
+        <footer className="l-foot">
+          <div className="container l-foot-in">
+            <Logo />
+            <nav aria-label="Footer">
+              <Link to="/">{t('login.back')}</Link>
+              <Link to="/privacy-policy">{t('legal.privacy')}</Link>
+              <Link to="/terms-of-service">{t('legal.terms')}</Link>
+              <Link to={signedIn ? appTarget : '/login'}>{signedIn ? t('landing.openApp') : t('landing.login')}</Link>
+              <a href="mailto:rathikpoojary948@gmail.com">Contact</a>
+            </nav>
+            <p className="small muted">{t('landing.foot.privacy')}</p>
+          </div>
+        </footer>
+      )}
     </div>
   )
 }

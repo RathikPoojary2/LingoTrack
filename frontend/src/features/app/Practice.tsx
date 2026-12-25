@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { motion } from 'motion/react'
@@ -6,6 +6,7 @@ import { BookText, Languages, Layers, Mic, PenLine, type LucideIcon } from 'luci
 import { practice } from '../../api/endpoints'
 import type { PracticeCategoryKey } from '../../api/types'
 import { useI18n, type MessageKey } from '../../i18n/i18n'
+import { registerActiveSessionGuard } from '../../platform/nativeLifecycle'
 import { QuestionRunner, type RunnerSummary } from '../exercises/QuestionRunner'
 import { SessionSummary } from '../exercises/SessionSummary'
 import { EmptyState, ErrorState, LoadingBlock, QueryView, WorldHead } from '../../ui/primitives'
@@ -72,6 +73,18 @@ export function PracticeRun() {
   const q = useQuery({ queryKey: ['practice', 'set', category, round], queryFn: () => practice.set(category), gcTime: 0, staleTime: 0, refetchOnWindowFocus: false })
   const meta = META[category as PracticeCategoryKey]
   const title = meta ? t(meta.title) : t('practice.title')
+  const hasQuestions = !q.isPending && !q.isError && (q.data?.questions.length ?? 0) > 0
+
+  useEffect(() => {
+    if (!hasQuestions || summary) return
+    return registerActiveSessionGuard(() => ({
+      title: t('native.leave.title'),
+      message: t('native.leave.practice'),
+      confirmLabel: t('native.leave.confirm'),
+      cancelLabel: t('native.leave.stay'),
+      onConfirmLeave: () => navigate('/app/practice', { replace: true }),
+    }))
+  }, [hasQuestions, summary, navigate, t])
 
   if (q.isPending) return <div className="container lesson-wrap"><LoadingBlock rows={3} label={t('practice.getting')} /></div>
   if (q.isError) return <div className="container lesson-wrap"><ErrorState error={q.error} onRetry={() => void q.refetch()} /></div>

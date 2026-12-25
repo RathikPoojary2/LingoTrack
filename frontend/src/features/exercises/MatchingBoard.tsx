@@ -70,7 +70,14 @@ function Card({
         else drop.setNodeRef(el)
       }}
       className={`mcard mcard-${side} ${selected ? 'is-selected' : ''} ${mark ? 'is-linked' : ''} ${drop.isOver || waiting ? 'is-target' : ''} ${drag.isDragging ? 'tile-ghost' : ''}`}
-      style={mark ? ({ '--mark': mark.color } as React.CSSProperties) : undefined}
+      style={
+        mark || drag.isDragging
+          ? ({
+              ...(mark ? { '--mark': mark.color } : {}),
+              ...(drag.isDragging ? { touchAction: 'none' } : {}),
+            } as React.CSSProperties)
+          : undefined
+      }
       disabled={disabled}
       onClick={onTap}
       {...(side === 'left' ? drag.attributes : {})}

@@ -165,6 +165,8 @@
 
 /* ---------------------------------------------------------------------------------------------------------------- small screens */
 @media (max-width: 899px) {
+  .sk-btn-sm { min-height: 44px; padding: 0 14px; }
+  .sk-info-btn { width: 44px; height: 44px; }
   .sk-world { aspect-ratio: auto; min-height: 0; padding: 14px 12px 44px; }
   .sk-world-path { display: none; }
   .sk-islands { display: grid; gap: 6px; }
@@ -173,9 +175,15 @@
   .sk-island:nth-child(even) { justify-self: end; }
   .sk-legend { left: 12px; bottom: 10px; }
 }
+@media (max-width: 720px) {
+  .sp-areas.sk-glass {
+    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity;
+    scrollbar-width: none; border-radius: 999px; width: 100%; padding: 5px;
+  }
+  .sp-areas.sk-glass::-webkit-scrollbar { display: none; }
+  .sp-areas .sp-area { flex: 0 0 auto; scroll-snap-align: start; white-space: nowrap; min-height: 44px; padding: 0 14px; }
+}
 @media (max-width: 640px) {
-  .sp-areas.sk-glass { border-radius: 22px; width: 100%; }
-  .sp-areas .sp-area { flex: 1 1 calc(50% - 6px); justify-content: center; padding: 0 10px; }
   .sk-mission { grid-template-columns: minmax(0, 1fr); }
   .sk-mission-art { height: 150px; }
   .sk-panel-quests { grid-template-columns: minmax(0, 1fr); }
@@ -390,3 +398,8 @@
 
 .sk-i3-tag.is-selected { color: #fff; background: linear-gradient(135deg, #2a8fa8, #38a9d6); }
 .sk-world.is-3d .sk-legend { color: #eaf7ff; background: rgba(8, 26, 58, 0.45); }
+
+@media (max-width: 899px) {
+  .sk-info-btn { width: 44px; height: 44px; }
+  .ad-filter .ad-pill { min-height: 44px; padding: 0 16px; }
+}

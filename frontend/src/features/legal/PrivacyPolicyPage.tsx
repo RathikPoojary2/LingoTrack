@@ -32,7 +32,7 @@ export default function PrivacyPolicyPage() {
         <h2>1. Overview &amp; Operator</h2>
         <p>
           LingoTrack is operated as an independent language-learning web application in India and hosted at{' '}
-          <a href="https://lingo-track-lake.vercel.app">https://lingo-track-lake.vercel.app</a>. This Privacy Policy describes
+          <a href="https://lingo-track-lake.vercel.app" target="_blank" rel="noopener noreferrer">https://lingo-track-lake.vercel.app</a>. This Privacy Policy describes
           only the data practices actually implemented in LingoTrack across our React frontend, FastAPI backend, Neon PostgreSQL
           database, and connected third-party services.
         </p>

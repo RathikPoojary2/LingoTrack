@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends
+import uuid
+
+from fastapi import APIRouter, Depends, Query
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
@@ -7,9 +9,18 @@ from app.core.config import Settings, get_settings
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.speaking import (
-    AdventureOut, FeedbackOut, FeedbackRequest, ScenarioList, SpeakingOptions, SpeakingSessionOut, SpeakingSessionRequest,
+    AdventureOut,
+    FeedbackOut,
+    FeedbackRequest,
+    JournalCreateRequest,
+    ScenarioList,
+    SpeakingJournalEntryOut,
+    SpeakingJournalListOut,
+    SpeakingOptions,
+    SpeakingSessionOut,
+    SpeakingSessionRequest,
 )
-from app.services import speaking, speaking_agents, speaking_feedback
+from app.services import speaking, speaking_agents, speaking_feedback, speaking_journal
 from app.services.speaking_feedback import FeedbackLLM, get_feedback_llm
 from app.services.speaking_provider import SpeakingProvider, get_speaking_provider
 
@@ -75,3 +86,42 @@ def session_review(
     ctx = speaking_agents.build_context(body, lang.name, settings.interface_language.name, settings.level, llm)  # plain values: the streaming thread never touches the database
     stream = speaking_agents.start_review(user.id, ctx)  # a 429 is raised here, as a normal error, before the stream starts
     return StreamingResponse(stream, media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+@router.post("/journal", response_model=SpeakingJournalEntryOut, summary="Persist a finished speaking session and start the background review")
+def create_journal_entry(
+    body: JournalCreateRequest,
+    user: User = Depends(get_onboarded_user),
+    db: Session = Depends(get_db),
+    llm: FeedbackLLM | None = Depends(get_feedback_llm),
+):
+    return speaking_journal.create_entry(db, user, body, llm)
+
+
+@router.get("/journal", response_model=SpeakingJournalListOut, summary="List the current learner's saved speaking journal entries")
+def list_journal_entries(
+    limit: int = Query(20, ge=1, le=50),
+    offset: int = Query(0, ge=0),
+    user: User = Depends(get_onboarded_user),
+    db: Session = Depends(get_db),
+):
+    return speaking_journal.list_entries(db, user, limit=limit, offset=offset)
+
+
+@router.get("/journal/{entry_id}", response_model=SpeakingJournalEntryOut, summary="Fetch a single speaking journal entry owned by the learner")
+def read_journal_entry(
+    entry_id: uuid.UUID,
+    user: User = Depends(get_onboarded_user),
+    db: Session = Depends(get_db),
+):
+    return speaking_journal.get_entry(db, user, entry_id)
+
+
+@router.post("/journal/{entry_id}/retry", response_model=SpeakingJournalEntryOut, summary="Retry interrupted or failed feedback generation for a speaking journal entry")
+def retry_journal_entry(
+    entry_id: uuid.UUID,
+    user: User = Depends(get_onboarded_user),
+    db: Session = Depends(get_db),
+    llm: FeedbackLLM | None = Depends(get_feedback_llm),
+):
+    return speaking_journal.retry_entry(db, user, entry_id, llm)

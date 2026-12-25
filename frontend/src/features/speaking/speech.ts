@@ -1,4 +1,7 @@
-/** Browser speech: text-to-speech for the tutor and speech recognition for the learner. Nothing here fabricates a result. */
+import { SpeechRecognition } from '@capacitor-community/speech-recognition'
+import { isNativePlatform } from '../../config'
+
+/** Browser & native speech: text-to-speech for the tutor and speech recognition for the learner. Nothing here fabricates a result. */
 
 const LOCALES: Record<string, string> = { de: 'de-DE', en: 'en-US', hi: 'hi-IN', es: 'es-ES', fr: 'fr-FR', it: 'it-IT', ja: 'ja-JP', kn: 'kn-IN', ta: 'ta-IN', te: 'te-IN' }
 export const toLocale = (code: string) => LOCALES[code] ?? code
@@ -66,6 +69,16 @@ function ctor(): Ctor | null {
 
 export const recognitionSupported = () => ctor() !== null
 
+export async function isNativeSpeechAvailable(): Promise<boolean> {
+  if (!isNativePlatform()) return false
+  try {
+    const res = await SpeechRecognition.available()
+    return !!res.available
+  } catch {
+    return false
+  }
+}
+
 const ISSUES: Record<string, RecognitionIssue> = {
   'not-allowed': 'denied',
   'service-not-allowed': 'denied',
@@ -73,6 +86,93 @@ const ISSUES: Record<string, RecognitionIssue> = {
   network: 'network',
   'no-speech': 'silence',
   aborted: 'interrupted',
+}
+
+function classifyNativeSpeechError(err: unknown): RecognitionIssue {
+  const msg = err instanceof Error ? err.message : String(err ?? '')
+  if (/permission|denied|not authorized/i.test(msg)) return 'denied'
+  if (/no match|didn't catch|speech timeout|no speech|silence/i.test(msg)) return 'silence'
+  if (/network|connection|internet/i.test(msg)) return 'network'
+  if (/unavailable|busy|audio/i.test(msg)) return 'missing'
+  return 'other'
+}
+
+/** Native Android speech recognizer backed by android.speech.SpeechRecognizer (free system speech engine). */
+export function createNativeRecognizer(lang: string, h: RecognizerHandlers): Recognizer {
+  let cancelled = false
+  let stopped = false
+  let latest = ''
+  const handles: { remove: () => Promise<void> }[] = []
+
+  const clearListeners = () => {
+    while (handles.length > 0) {
+      const handle = handles.pop()
+      void handle?.remove().catch(() => {})
+    }
+  }
+
+  return {
+    start: () => {
+      cancelled = false
+      stopped = false
+      latest = ''
+      void (async () => {
+        try {
+          const partialHandle = await SpeechRecognition.addListener('partialResults', (data) => {
+            if (cancelled) return
+            const text = (data.matches?.[0] ?? '').trim()
+            if (text) {
+              latest = text
+              h.onResult(text, false)
+            }
+          })
+          handles.push(partialHandle)
+
+          const stateHandle = await SpeechRecognition.addListener('listeningState', (data) => {
+            if (cancelled) return
+            if (data.status === 'stopped' && !stopped) {
+              stopped = true
+              clearListeners()
+              h.onEnd()
+            }
+          })
+          handles.push(stateHandle)
+
+          const res = await SpeechRecognition.start({
+            language: toLocale(lang),
+            maxResults: 3,
+            partialResults: true,
+            popup: false,
+          })
+          if (cancelled) return
+          const match = (res.matches?.[0] ?? latest).trim()
+          stopped = true
+          clearListeners()
+          if (match) h.onResult(match, true)
+          else h.onEnd()
+        } catch (err) {
+          if (cancelled) return
+          stopped = true
+          clearListeners()
+          h.onError(classifyNativeSpeechError(err))
+        }
+      })()
+    },
+    stop: () => {
+      if (stopped) return
+      stopped = true
+      void SpeechRecognition.stop().catch(() => {}).finally(() => {
+        clearListeners()
+        if (!cancelled) h.onEnd()
+      })
+    },
+    abort: () => {
+      cancelled = true
+      stopped = true
+      void SpeechRecognition.stop().catch(() => {})
+      clearListeners()
+    },
+  }
 }
 
 /** Creates a one-shot recogniser for `lang`, or null when the browser has no speech recognition. */

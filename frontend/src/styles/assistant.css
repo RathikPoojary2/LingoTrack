@@ -41,7 +41,8 @@
 .lumo-head .lumo-reset { color: #fff; background: rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 4px 11px; text-decoration: none; }
 .lumo-head .lumo-reset:hover { background: rgba(255, 255, 255, 0.3); }
 
-.lumo-body { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 14px; overflow-y: auto; min-height: 0; scrollbar-width: thin; }
+.lumo-body { flex: 1 1 auto; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 10px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; scrollbar-width: thin; }
+.lumo-foot { flex: none; display: grid; gap: 6px; padding: 8px 16px calc(12px + var(--safe-bottom)); border-top: 1px solid rgba(31, 42, 77, 0.08); background: rgba(247, 250, 254, 0.94); }
 
 .lumo-link { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 4px 6px; font: 600 0.8rem var(--font-body); color: var(--violet-600); cursor: pointer; border-radius: 8px; }
 .lumo-link:hover:not(:disabled) { background: rgba(74, 93, 154, 0.1); }
@@ -110,17 +111,31 @@
 .lumo-send:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
 .lumo-note { margin: 0; text-align: center; font-size: 0.72rem; color: var(--muted); }
 
-/* the selected text, quick actions and question box never shrink away when a long answer arrives: the body scrolls instead */
-.lumo-selected, .lumo-actions, .lumo-ask, .lumo-note, .lumo-selected textarea { flex-shrink: 0; }
+/* the selected text and quick actions stay above the scrolling messages; the composer stays pinned in .lumo-foot */
+.lumo-selected, .lumo-actions, .lumo-selected textarea { flex-shrink: 0; }
 .lumo-selected textarea { height: 56px; }
 .lumo-chat { flex: 1 0 auto; }
 
 @media (max-width: 640px) {
-  .lumo-panel { right: 0; left: 0; bottom: 0; width: 100%; max-height: 86dvh; border-radius: 26px 26px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .lumo-panel {
+    right: 0; left: 0; bottom: 0; width: 100%; max-height: 86dvh; border-radius: 24px 24px 0 0;
+    background: rgba(247, 250, 254, 0.96); backdrop-filter: blur(12px) saturate(1.1); -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  }
   .lumo-panel::before { content: ''; position: absolute; z-index: 2; top: 6px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: rgba(255, 255, 255, 0.55); }
+  .lumo-x, .lumo-send { width: 44px; height: 44px; }
+  .lumo-chip { min-height: 44px; }
+  .lumo-lang select { min-height: 40px; }
 }
 @media (max-height: 540px) {
-  .lumo-panel { bottom: 8px; right: 12px; max-height: calc(100dvh - 16px); border-radius: 20px; }
+  .lumo-panel { max-height: calc(100dvh - 8px); }
+  .lumo-head { padding: 8px 12px; }
+  .lumo-body { padding: 10px 14px 8px; gap: 8px; }
+  .lumo-selected textarea { height: 40px; }
+  .lumo-foot { padding: 6px 14px calc(8px + var(--safe-bottom)); }
+  .lumo-note { display: none; }
+}
+@media (min-width: 641px) and (max-height: 540px) {
+  .lumo-panel { bottom: 8px; right: 12px; border-radius: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lumo-fab, .lumo-msg { animation: none; }
@@ -131,19 +146,19 @@
 
 /* ---- the always-available chat launcher ---- */
 .lumo-launch {
-  position: fixed; z-index: 60; right: 22px; bottom: 22px; display: inline-flex; align-items: center; gap: 8px; height: 50px; padding: 0 20px 0 16px; border: 0; border-radius: 999px;
+  position: fixed; z-index: 60; right: max(22px, var(--safe-right)); bottom: 22px; display: inline-flex; align-items: center; gap: 8px; height: 50px; padding: 0 20px 0 16px; border: 0; border-radius: 999px;
   font: 700 0.92rem var(--font-head); color: #fff; cursor: pointer; background: linear-gradient(135deg, #3f4fb8 0%, #4a5d9a 45%, #2a8fa8 100%);
   box-shadow: 0 12px 30px rgba(31, 42, 77, 0.36), 0 0 0 1px rgba(255, 255, 255, 0.35) inset, 0 0 24px rgba(143, 208, 224, 0.5); transition: transform 0.18s var(--ease), box-shadow 0.18s;
   animation: lumo-pop 0.3s var(--ease);
 }
 .lumo-launch:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(31, 42, 77, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.4) inset, 0 0 30px rgba(143, 208, 224, 0.7); }
 .lumo-launch:focus-visible { outline: none; box-shadow: var(--focus), 0 12px 30px rgba(31, 42, 77, 0.36); }
-@media (max-width: 899px) { .lumo-launch { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); right: 14px; } } /* clear of the bottom tab bar */
-@media (max-width: 899px) and (max-height: 500px) { .lumo-launch { bottom: calc(62px + env(safe-area-inset-bottom, 0px)); height: 44px; padding: 0 14px; } }
+@media (max-width: 899px) { .lumo-launch { bottom: calc(74px + var(--safe-bottom)); right: max(14px, var(--safe-right)); } } /* clear of the bottom tab bar */
+@media (max-width: 899px) and (max-height: 500px) { .lumo-launch { bottom: calc(62px + var(--safe-bottom)); height: 44px; padding: 0 14px; } }
 @media (max-width: 480px) { .lumo-launch { width: 52px; padding: 0; justify-content: center; } .lumo-launch-text { display: none; } }
-body:has(.runner-bar) .lumo-launch { bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+body:has(.runner-bar) .lumo-launch { bottom: calc(104px + var(--safe-bottom)); }
 body:has(.runner-bar.is-correct) .lumo-launch,
-body:has(.runner-bar.is-wrong) .lumo-launch { bottom: calc(176px + env(safe-area-inset-bottom, 0px)); }
+body:has(.runner-bar.is-wrong) .lumo-launch { bottom: calc(176px + var(--safe-bottom)); }
 
 .lumo-starters { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 2px; }
 .lumo-starters .lumo-chip { flex: none; }

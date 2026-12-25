@@ -34,6 +34,7 @@ from app.api.translations import router as translations_router
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 from app.db.session import dispose_engine, get_db, get_sessionmaker
+from app.services import speaking_journal
 from app.services.email_scheduler import build_scheduler
 
 logger = logging.getLogger(__name__)
@@ -56,15 +57,17 @@ def expected_heads() -> list[str]:
 async def lifespan(app: FastAPI):
     # Startup: validate configuration only. No database or external API calls.
     settings = get_settings()
+    speaking_journal.clear_shutdown_signal()
     logger.info("Starting %s (%s)", settings.app_name, settings.app_env)
     # Optional (EMAIL_SCHEDULER=true): the email agent runs inside this process instead of an external cron job.
     scheduler = build_scheduler(settings, lambda: get_sessionmaker()())  # lazy: no database engine is created unless a pass actually runs
     if scheduler is not None:
         scheduler.start()
     yield
-    # Shutdown: stop the scheduler, then release pooled database connections.
+    # Shutdown: stop the scheduler, let active speaking journal workers finish committing, then dispose connections.
     if scheduler is not None:
         await scheduler.stop()
+    speaking_journal.shutdown_journal_workers(timeout_seconds=10.0)
     dispose_engine()
     logger.info("Shutdown complete")
 
@@ -76,7 +79,7 @@ def create_app() -> FastAPI:
     if settings.cors_origins:
         app.add_middleware(
             CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=True,
-            allow_methods=["GET", "POST", "PUT", "PATCH", "OPTIONS"], allow_headers=["Content-Type"],
+            allow_methods=["GET", "POST", "PUT", "PATCH", "OPTIONS"], allow_headers=["Content-Type", "Authorization"],
         )
     app.include_router(auth_router)
     app.include_router(languages_router)

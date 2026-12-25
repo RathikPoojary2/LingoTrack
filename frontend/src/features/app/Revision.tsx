@@ -1,5 +1,5 @@
 import { Showcase3D } from '../../ui/three/Showcase3D'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { motion } from 'motion/react'
@@ -7,6 +7,7 @@ import { Play } from 'lucide-react'
 import { revision } from '../../api/endpoints'
 import type { MasteryStatus, QuestionOut, RevisionOut } from '../../api/types'
 import { useI18n } from '../../i18n/i18n'
+import { registerActiveSessionGuard, registerBackInterceptor } from '../../platform/nativeLifecycle'
 import { QuestionRunner, type RunnerSummary } from '../exercises/QuestionRunner'
 import { SessionSummary } from '../exercises/SessionSummary'
 import { AnimatedNumber, EmptyState, ProgressBar, QueryView, WorldHead } from '../../ui/primitives'
@@ -24,6 +25,27 @@ export default function Revision() {
   const [session, setSession] = useState<QuestionOut[] | null>(null)
   const [summary, setSummary] = useState<RunnerSummary | null>(null)
   const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!session || summary) return
+    return registerActiveSessionGuard(() => ({
+      title: t('native.leave.title'),
+      message: t('native.leave.revision'),
+      confirmLabel: t('native.leave.confirm'),
+      cancelLabel: t('native.leave.stay'),
+      onConfirmLeave: () => setSession(null),
+    }))
+  }, [session, summary, t])
+
+  useEffect(() => {
+    if (!summary) return
+    return registerBackInterceptor(() => {
+      setSummary(null)
+      setSession(null)
+      void q.refetch()
+      return true
+    })
+  }, [summary, q])
 
   if (session && !summary) {
     return (

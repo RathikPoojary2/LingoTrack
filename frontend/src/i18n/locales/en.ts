@@ -29,6 +29,9 @@ export const en = {
   'error.offline': 'We lost the connection',
   'error.generic': 'Something went wrong.',
   'splash.loading': 'Loading LingoTrack...',
+  'splash.tagline': 'Learn. Speak. Explore.',
+  'splash.waking': 'Connecting to your learning world...',
+  'legal.backToSignIn': 'Back to sign in',
 
   // ---- navigation (the first 21 keys match the backend catalog so other languages can still use its translations)
   'nav.dashboard': 'Dashboard',
@@ -135,6 +138,7 @@ export const en = {
   'login.secure': 'Secure sign-in with Google. No password to remember.',
   'login.welcome': 'Welcome back',
   'login.loading': 'Loading Google sign-in...',
+  'login.continueGoogle': 'Continue with Google',
   'login.signingIn': 'Signing you in...',
   'login.disabled': 'This account is disabled. Contact support if you think this is a mistake.',
   'login.unverified': 'Google sign-in could not be verified. Please try again.',
@@ -562,6 +566,9 @@ export const en = {
   'speak.journal.empty': 'No finished conversations yet. Have a conversation and its review will appear here.',
   'speak.journal.latest': 'Latest conversation',
   'speak.journal.note': 'Only your latest review is kept, and only while this page is open. A saved history of past sessions needs storage that has not been switched on yet.',
+  'speak.journal.savedNote': 'Your speaking conversations and reviews are saved to your account across refreshes and devices.',
+  'speak.journal.processing': 'Your review team is still analysing this conversation...',
+  'speak.journal.failed': 'Detailed feedback could not be generated for this session.',
   'speak.journal.open': 'Open the review',
   'speak.journal.mode': 'Mode',
   'speak.call.objective': 'Your quest',
@@ -682,6 +689,9 @@ export const en = {
   'speak.mic.speaking': 'Tutor is speaking',
   'speak.mic.paused': 'Paused: microphone muted',
   'speak.err.mic.help': 'Allow the microphone for this site in your browser settings, then press Reconnect.',
+  'speak.err.mic.permanent': 'Microphone permission is turned off in Android settings. Open App Settings to allow the microphone, then press Reconnect.',
+  'speak.err.mic.openSettings': 'Open App Settings',
+  'speak.err.mic.background': 'Microphone recording stopped when the app moved to the background. Tap Reconnect when you are ready.',
   'speak.err.lost.help': 'Your conversation so far is kept below. Press Reconnect to start a new live session.',
   'speak.tutor': 'Tutor',
   'speak.transcript.empty': 'Your conversation will appear here as you talk.',
@@ -702,6 +712,9 @@ export const en = {
   'speak.sum.pronunciation': 'Pronunciation is not scored: LingoTrack cannot assess it reliably from a conversation.',
   'speak.sum.change': 'Change language or situation',
   'speak.sum.see': 'See summary',
+  'speak.journal.retry': 'Retry review',
+  'speak.journal.retrying': 'Starting review again...',
+  'speak.journal.pollTimeout': 'Feedback is taking longer than usual. Refresh or retry in your Speaking Journal.',
   'speak.hero.board': 'Speaking Practice',
   'speak.hero.lets': 'Let\'s',
   'speak.hero.talk': 'talk!',
@@ -766,6 +779,20 @@ export const en = {
   'admin.only': 'Admins only',
   'admin.only.text': 'Your account does not have access to the admin area.',
   'admin.backToLearning': 'Back to my learning',
+
+  // ---- native Android lifecycle & navigation
+  'native.exit.title': 'Exit LingoTrack?',
+  'native.exit.message': 'Are you sure you want to close LingoTrack?',
+  'native.exit.confirm': 'Exit app',
+  'native.exit.stay': 'Stay',
+  'native.leave.title': 'Leave this activity?',
+  'native.leave.lesson': 'Your progress in this lesson step is not finished yet. Leave anyway?',
+  'native.leave.practice': 'Leaving now will end your current practice session.',
+  'native.leave.revision': 'Leaving now will return to your revision overview.',
+  'native.leave.speaking': 'Leaving now will end your live speaking conversation.',
+  'native.leave.confirm': 'Leave',
+  'native.leave.stay': 'Keep going',
+  'native.link.unavailable': 'No app is available on this device to open that link.',
 } as const
 
 export type MessageKey = keyof typeof en

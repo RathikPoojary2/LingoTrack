@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
@@ -7,6 +7,7 @@ import { languages, onboarding } from '../../api/endpoints'
 import { ApiError } from '../../api/client'
 import { useAuth } from '../../auth/auth'
 import { useI18n } from '../../i18n/i18n'
+import { registerBackInterceptor } from '../../platform/nativeLifecycle'
 import { Mascot } from '../../ui/Mascot'
 import { Confetti, ErrorState, LoadingBlock } from '../../ui/primitives'
 import { RegionScene } from '../../ui/scenes'
@@ -24,6 +25,15 @@ export default function Onboarding() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<ApiError | null>(null)
   const [done, setDone] = useState(false)
+
+  useEffect(() => {
+    if (done || step <= 0) return
+    return registerBackInterceptor(() => {
+      if (busy) return true
+      setStep((s) => Math.max(0, s - 1))
+      return true
+    })
+  }, [done, step, busy])
 
   if (langs.isPending || status.isPending) return <div className="container onboard"><LoadingBlock rows={3} /></div>
   if (langs.isError) return <div className="container onboard"><ErrorState error={langs.error} onRetry={() => void langs.refetch()} /></div>

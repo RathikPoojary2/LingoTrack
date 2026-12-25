@@ -3,6 +3,7 @@ import { NavLink, useLocation, useNavigate, useOutlet } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { BookOpen, Globe, LayoutDashboard, LogOut, Map as MapIcon, Mic, RefreshCcw, Settings, Swords } from 'lucide-react'
 import { useAuth } from '../../auth/auth'
+import { isNativePlatform } from '../../config'
 import { useI18n } from '../../i18n/i18n'
 import { Logo } from '../../ui/Logo'
 import { SoundToggle } from '../../ui/SoundToggle'
@@ -17,6 +18,7 @@ export default function AppLayout() {
   const location = useLocation()
   const outlet = useOutlet()
   const reduce = useReducedMotion()
+  const native = isNativePlatform()
   const userId = user?.id
   useEffect(() => { if (userId) void beginAchievementWatch(userId) }, [userId])
 
@@ -59,14 +61,14 @@ export default function AppLayout() {
             <span className="small muted ellipsis">{user?.name}</span>
             <SoundToggle />
           </div>
-          <button type="button" className="side-link" onClick={() => void signOut().then(() => navigate('/', { replace: true }))}>
+          <button type="button" className="side-link" onClick={() => void signOut().then(() => navigate(native ? '/login' : '/', { replace: true }))}>
             <LogOut size={22} aria-hidden /> <span>{t('nav.logout')}</span>
           </button>
         </div>
       </aside>
 
       <header className="topbar">
-        <Logo compact />
+        <Logo compact to={native ? '/app' : '/'} />
         <Hud />
         <SoundToggle />
       </header>
@@ -76,9 +78,9 @@ export default function AppLayout() {
         <motion.div
           key={location.pathname}
           className="container page"
-          initial={reduce ? false : { opacity: 0, y: 14 }}
+          initial={reduce ? false : native ? { opacity: 0 } : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          transition={native ? { duration: 0.16, ease: 'easeOut' } : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
         >
           {outlet}
         </motion.div>

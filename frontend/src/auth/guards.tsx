@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
+import { isNativePlatform } from '../config'
 import { useI18n } from '../i18n/i18n'
+import { hasCompletedColdSplash } from '../platform/StartupSplash'
 import { Mascot } from '../ui/Mascot'
 import { ErrorState } from '../ui/primitives'
 import { useAuth } from './auth'
@@ -19,7 +21,10 @@ export function Splash() {
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { state, refresh } = useAuth()
   const location = useLocation()
-  if (state.status === 'loading') return <Splash />
+  if (state.status === 'loading') {
+    if (isNativePlatform() && !hasCompletedColdSplash()) return null
+    return <Splash />
+  }
   if (state.status === 'error') return <div className="container"><ErrorState error={state.error} onRetry={() => void refresh()} /></div>
   if (state.status === 'anonymous') return <Navigate to="/login" replace state={{ from: location.pathname, expired: state.expired }} />
   return <>{children}</>
@@ -59,7 +64,7 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
           <Mascot mood="incorrect" size={110} />
           <h2>{t('admin.only')}</h2>
           <p>{t('admin.only.text')}</p>
-          <a className="btn btn-soft" href="/app">{t('admin.backToLearning')}</a>
+          <Link className="btn btn-soft" to="/app">{t('admin.backToLearning')}</Link>
         </div>
       </div>
     )

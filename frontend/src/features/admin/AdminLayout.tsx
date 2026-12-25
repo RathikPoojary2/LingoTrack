@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
   Activity, BarChart3, BookA, BookOpen, FileQuestion, Globe, GraduationCap, Layers, LayoutDashboard, LogOut, Mail, Menu, Settings, Users, X,
 } from 'lucide-react'
 import { useAuth } from '../../auth/auth'
+import { isNativePlatform } from '../../config'
+import { registerBackOverlay } from '../../platform/nativeLifecycle'
 import { Mascot } from '../../ui/Mascot'
 
 interface Item { to: string; label: string; icon: typeof Users; end?: boolean }
@@ -44,6 +46,16 @@ export default function AdminLayout() {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    window.addEventListener('keydown', onKey)
+    const unregisterOverlay = registerBackOverlay(close)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      unregisterOverlay()
+    }
+  }, [open])
   return (
     <div className="ap">
       <a className="skip-link" href="#admin-main">Skip to content</a>
@@ -54,6 +66,7 @@ export default function AdminLayout() {
         <span className="ap-top-brand">LingoTrack Admin Portal</span>
         <span className="ap-who">{user?.name}</span>
       </header>
+      {open && <div className="ap-backdrop" aria-hidden onClick={close} />}
       <aside id="ap-side" className={`ap-side ${open ? 'is-open' : ''}`} aria-label="Admin portal">
         <div className="ap-brand">
           <Mascot size={46} float />
@@ -69,7 +82,7 @@ export default function AdminLayout() {
           {BOTTOM.map((i) => <Link key={i.to} item={i} onClick={close} />)}
         </nav>
         <div className="ap-side-foot">
-          <button type="button" className="ap-link" onClick={() => void signOut().then(() => navigate('/'))}><LogOut size={18} aria-hidden /> Sign out</button>
+          <button type="button" className="ap-link" onClick={() => void signOut().then(() => navigate(isNativePlatform() ? '/login' : '/', { replace: true }))}><LogOut size={18} aria-hidden /> Sign out</button>
         </div>
       </aside>
       <main id="admin-main" className="ap-main" tabIndex={-1}>

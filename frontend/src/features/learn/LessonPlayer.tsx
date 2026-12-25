@@ -7,6 +7,7 @@ import { learn } from '../../api/endpoints'
 import { ApiError } from '../../api/client'
 import type { AnswerPayload, ChallengeResult, QuestionOut, UnitDetail } from '../../api/types'
 import { useI18n } from '../../i18n/i18n'
+import { registerActiveSessionGuard } from '../../platform/nativeLifecycle'
 import { useSound } from '../../sound/sound'
 import { Mascot } from '../../ui/Mascot'
 import { SoundToggle } from '../../ui/SoundToggle'
@@ -54,7 +55,7 @@ export default function LessonPlayer() {
     )
   }
   if (!unitQ.data || !practiceQ.data || !challengeQ.data) return <div className="container lesson-wrap"><LoadingBlock rows={4} label={t('lesson.loading')} /></div>
-  return <Lesson unit={unitQ.data} practice={practiceQ.data} challenge={challengeQ.data} onExit={() => navigate(`/app/learn/unit/${unitId}`)} />
+  return <Lesson unit={unitQ.data} practice={practiceQ.data} challenge={challengeQ.data} onExit={() => navigate(`/app/learn/unit/${unitId}`, { replace: true })} />
 }
 
 /** Which stages a unit has, in order. Sentences also unlock the speaking drill; units without a challenge finish at the results. */
@@ -82,6 +83,17 @@ function Lesson({ unit, practice, challenge, onExit }: { unit: UnitDetail; pract
   const [completeTry, setCompleteTry] = useState(0)
   const step = steps[stepIndex]
   const started = useRef(false)
+
+  useEffect(() => {
+    if (step === 'results') return
+    return registerActiveSessionGuard(() => ({
+      title: t('native.leave.title'),
+      message: t('native.leave.lesson'),
+      confirmLabel: t('native.leave.confirm'),
+      cancelLabel: t('native.leave.stay'),
+      onConfirmLeave: onExit,
+    }))
+  }, [step, onExit, t])
 
   // Opening the lesson starts the unit on the server (idempotent) so progress and vocabulary are recorded.
   useEffect(() => {

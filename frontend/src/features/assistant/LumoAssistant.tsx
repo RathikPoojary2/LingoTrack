@@ -8,6 +8,7 @@ import { ApiError } from '../../api/client'
 import { assistant, languages as languagesApi, settings as settingsApi } from '../../api/endpoints'
 import type { AssistantAction } from '../../api/types'
 import { useI18n, type MessageKey } from '../../i18n/i18n'
+import { registerBackOverlay } from '../../platform/nativeLifecycle'
 import { Mascot } from '../../ui/Mascot'
 import { useReducedMotion } from '../../ui/primitives'
 import { speakAloud, ttsSupported } from '../speaking/speech'
@@ -63,7 +64,7 @@ export function LumoAssistant() {
   const [error, setError] = useState('')
   const [question, setQuestion] = useState('')
   const [editing, setEditing] = useState(false) // keeps the selected-text box on screen while the learner is typing in it
-  const [vvHeight, setVvHeight] = useState<number | null>(null)
+  const [vvBox, setVvBox] = useState<{ maxHeight: number; bottom: number } | null>(null)
 
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -157,7 +158,18 @@ export function LumoAssistant() {
       }
     }
     document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    let unregisterOverlay: (() => void) | null = null
+    if (open) unregisterOverlay = registerBackOverlay(close)
+    else if (offer) {
+      unregisterOverlay = registerBackOverlay(() => {
+        setOffer(null)
+        setPos(null)
+      })
+    }
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      unregisterOverlay?.()
+    }
   }, [open, offer, close])
 
   useEffect(() => () => abort.current?.abort(), [])
@@ -168,8 +180,16 @@ export function LumoAssistant() {
 
   useEffect(() => {
     const vv = window.visualViewport
-    if (!open || !vv) { setVvHeight(null); return }
-    const sync = () => setVvHeight(vv.height < window.innerHeight - 24 ? Math.round(vv.height) : null)
+    if (!open || !vv) { setVvBox(null); return }
+    const sync = () => {
+      const keyboardOpen = vv.height < window.innerHeight - 24
+      if (!keyboardOpen) {
+        setVvBox(null)
+        return
+      }
+      const bottom = Math.max(0, Math.round(window.innerHeight - (vv.offsetTop + vv.height)))
+      setVvBox({ maxHeight: Math.max(220, Math.round(vv.height) - 8), bottom })
+    }
     sync()
     vv.addEventListener('resize', sync)
     vv.addEventListener('scroll', sync)
@@ -302,7 +322,7 @@ export function LumoAssistant() {
           tabIndex={-1}
           data-lumo-ignore
           className="lumo-panel"
-          style={vvHeight ? { maxHeight: `${Math.max(240, vvHeight - 12)}px` } : undefined}
+          style={vvBox ? { maxHeight: `${vvBox.maxHeight}px`, bottom: `${vvBox.bottom}px` } : undefined}
           initial={reduce ? false : { opacity: 0, y: 24, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
@@ -388,13 +408,16 @@ export function LumoAssistant() {
                 </div>
               )}
             </div>
+          </div>
 
+          <footer className="lumo-foot">
             <form className="lumo-ask" onSubmit={(e) => { e.preventDefault(); submitQuestion() }}>
               <label className="sr-only" htmlFor="lumo-q">{t('lumo.question')}</label>
               <input
                 id="lumo-q"
                 ref={inputRef}
                 type="text"
+                enterKeyHint="send"
                 value={question}
                 maxLength={MAX_QUESTION}
                 placeholder={hasText ? t('lumo.question.placeholder') : t('lumo.question.chat')}
@@ -405,7 +428,7 @@ export function LumoAssistant() {
               </button>
             </form>
             <p className="lumo-note">{t('lumo.note')}</p>
-          </div>
+          </footer>
         </motion.div>
       )}
     </>,

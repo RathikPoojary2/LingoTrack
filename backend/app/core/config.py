@@ -93,6 +93,9 @@ class Settings(BaseSettings):
     # Signs our own session tokens. Generate with: python -c "import secrets; print(secrets.token_urlsafe(48))"
     jwt_secret: SecretStr
     access_token_expire_minutes: int = 60
+    native_access_token_expire_minutes: int = 15
+    native_refresh_token_expire_days: int = 30
+    native_refresh_max_lifetime_days: int = 90
 
     # Session cookie attributes. Secure should be true everywhere except plain-http local development.
     session_cookie_name: str = "lingotrack_session"
@@ -259,12 +262,25 @@ class Settings(BaseSettings):
     def cors_origins(self) -> list[str]:
         return [o.strip() for o in self.cors_allowed_origins.split(",") if o.strip()]
 
-    @field_validator("access_token_expire_minutes")
+    @field_validator("access_token_expire_minutes", "native_access_token_expire_minutes")
     @classmethod
     def _expiry_positive(cls, value: int) -> int:
         if value < 1:
-            raise ValueError("ACCESS_TOKEN_EXPIRE_MINUTES must be at least 1")
+            raise ValueError("Token expiry minutes must be at least 1")
         return value
+
+    @field_validator("native_refresh_token_expire_days", "native_refresh_max_lifetime_days")
+    @classmethod
+    def _refresh_days_in_range(cls, value: int) -> int:
+        if value < 1 or value > 365:
+            raise ValueError("Native refresh lifetime days must be between 1 and 365")
+        return value
+
+    @model_validator(mode="after")
+    def _refresh_cap_valid(self) -> "Settings":
+        if self.native_refresh_max_lifetime_days < self.native_refresh_token_expire_days:
+            raise ValueError("NATIVE_REFRESH_MAX_LIFETIME_DAYS must be >= NATIVE_REFRESH_TOKEN_EXPIRE_DAYS")
+        return self
 
     @model_validator(mode="after")
     def _samesite_none_requires_secure(self) -> "Settings":

@@ -20,7 +20,8 @@ from tests.content_fixtures import client, login, onboard, seeded, session_facto
 BACKEND = Path(__file__).resolve().parent.parent
 METHODS = ("get", "post", "put", "patch", "delete")
 PUBLIC = {
-    ("GET", "/health"), ("GET", "/ready"), ("GET", "/languages"), ("POST", "/auth/google"), ("POST", "/auth/logout"),
+    ("GET", "/health"), ("GET", "/ready"), ("GET", "/languages"), ("POST", "/auth/google"), ("POST", "/auth/google/native"),
+    ("POST", "/auth/native/refresh"), ("POST", "/auth/logout"),
     # Email: no session exists for these callers. Each is authorised by its own mechanism and tested in test_email.py:
     # unsubscribe links carry an HMAC-signed token; the Resend webhook must carry a valid Svix signature (else 401).
     ("POST", "/email/unsubscribe"), ("POST", "/email/unsubscribe-one-click"), ("POST", "/email/webhooks/resend"),
@@ -33,7 +34,7 @@ def operations(client):
 
 
 def fill(path):
-    for name in ("user_id", "course_id", "section_id", "unit_id", "vocabulary_id", "sentence_id", "question_id"):
+    for name in ("user_id", "course_id", "section_id", "unit_id", "vocabulary_id", "sentence_id", "question_id", "entry_id"):
         path = path.replace("{" + name + "}", str(uuid.uuid4()))
     return path.replace("{code}", "de").replace("{category}", "mixed").replace("{attempt_id}", str(uuid.uuid4()))
 
@@ -57,6 +58,8 @@ def test_the_public_routes_are_exactly_the_documented_ones(client):
     assert client.get("/health").status_code == 200 and client.get("/languages").status_code == 200
     assert client.post("/auth/logout").status_code == 204
     assert client.post("/auth/google", json={"credential": "nope"}).status_code == 401
+    assert client.post("/auth/google/native", json={"credential": "nope"}).status_code == 401
+    assert client.post("/auth/native/refresh", json={"refresh_token": "x" * 24}).status_code == 401
 
 
 def test_learner_routes_require_onboarding_but_account_routes_do_not(client, seeded):
@@ -98,7 +101,7 @@ def test_health_is_independent_of_the_database(client):
 
 
 def test_expected_head_matches_the_single_migration_head():
-    assert expected_heads() == ["0011"]
+    assert expected_heads() == ["0013"]
 
 
 # --- CORS -----------------------------------------------------------------------------------------------------------------------------
@@ -125,6 +128,13 @@ def test_a_configured_origin_gets_credentialed_cors_and_others_do_not(monkeypatc
     assert "access-control-allow-origin" not in c.get("/health", headers={"Origin": "https://evil.example.com"}).headers
     pre = c.options("/settings/preferences", headers={"Origin": "https://app.example.com", "Access-Control-Request-Method": "PUT", "Access-Control-Request-Headers": "content-type"})
     assert pre.status_code == 200 and "PUT" in pre.headers["access-control-allow-methods"] and pre.headers["access-control-allow-credentials"] == "true"
+    auth_pre = c.options("/auth/me", headers={"Origin": "https://localhost", "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "content-type, authorization"})
+    assert "access-control-allow-origin" not in auth_pre.headers  # https://localhost not in CORS_ALLOWED_ORIGINS above
+    c_native = build(monkeypatch, "https://app.example.com, https://localhost")
+    native_pre = c_native.options("/auth/me", headers={"Origin": "https://localhost", "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "content-type, authorization"})
+    assert native_pre.status_code == 200 and native_pre.headers["access-control-allow-origin"] == "https://localhost" and "authorization" in native_pre.headers["access-control-allow-headers"].lower()
+    disallowed_hdr = c_native.options("/auth/me", headers={"Origin": "https://localhost", "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "x-custom-header"})
+    assert disallowed_hdr.status_code == 400
     denied = c.options("/settings/preferences", headers={"Origin": "https://evil.example.com", "Access-Control-Request-Method": "PUT"})
     assert "access-control-allow-origin" not in denied.headers
 

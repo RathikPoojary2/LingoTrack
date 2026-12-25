@@ -271,18 +271,31 @@ export function CloudShader({
 
     let frame = 0
     let running = true
+    let lastDraw = 0
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const isMobile = window.matchMedia('(max-width: 899px), (pointer: coarse)').matches
+    const minFrameMs = isMobile ? 40 : 0 // ~25fps on phones/tablets saves GPU & battery in Capacitor WebView
     const context = gl
 
     const draw = (now: number, again: boolean) => {
       if (!running) return
+      if (document.hidden) {
+        if (again) frame = requestAnimationFrame((n) => draw(n, true))
+        return
+      }
+      if (minFrameMs > 0 && now - lastDraw < minFrameMs) {
+        if (again) frame = requestAnimationFrame((n) => draw(n, true))
+        return
+      }
+      lastDraw = now
       const p = paramsRef.current
       const elapsed = reduceMotion ? 0 : ((now - start) / 1000) * p.speed
       const cloud = parseHex(p.cloudColor)
       const skyTop = parseHex(p.skyTopColor)
       const skyBottom = parseHex(p.skyBottomColor)
+      const cloudCount = isMobile ? Math.min(4, Math.max(1, p.count)) : Math.min(6, Math.max(1, p.count))
       context.uniform1f(loc.time, elapsed)
-      context.uniform1f(loc.count, Math.min(6, Math.max(1, p.count)))
+      context.uniform1f(loc.count, cloudCount)
       context.uniform3f(loc.cloud, cloud[0], cloud[1], cloud[2])
       context.uniform3f(loc.skyTop, skyTop[0], skyTop[1], skyTop[2])
       context.uniform3f(loc.skyBottom, skyBottom[0], skyBottom[1], skyBottom[2])
@@ -291,7 +304,8 @@ export function CloudShader({
     }
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, paramsRef.current.maxPixelRatio)
+      const cap = isMobile ? Math.min(paramsRef.current.maxPixelRatio, 0.85) : paramsRef.current.maxPixelRatio
+      const dpr = Math.min(window.devicePixelRatio || 1, cap)
       const w = Math.max(1, Math.floor(canvas.clientWidth * dpr))
       const h = Math.max(1, Math.floor(canvas.clientHeight * dpr))
       if (canvas.width !== w || canvas.height !== h) {
@@ -303,8 +317,16 @@ export function CloudShader({
       if (reduceMotion) draw(performance.now(), false) // a still sky has to be redrawn when the size changes
     }
 
+    const onVisibility = () => {
+      if (!document.hidden && !reduceMotion && running) {
+        cancelAnimationFrame(frame)
+        frame = requestAnimationFrame((n) => draw(n, true))
+      }
+    }
+
     const observer = new ResizeObserver(resize)
     observer.observe(canvas)
+    document.addEventListener('visibilitychange', onVisibility)
     const start = performance.now()
     resize()
     if (!reduceMotion) frame = requestAnimationFrame((n) => draw(n, true))
@@ -313,6 +335,7 @@ export function CloudShader({
       running = false
       cancelAnimationFrame(frame)
       observer.disconnect()
+      document.removeEventListener('visibilitychange', onVisibility)
       gl.deleteBuffer(buffer)
       gl.deleteProgram(program)
       gl.deleteShader(vert)

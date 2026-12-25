@@ -1,14 +1,15 @@
 /* Admin Portal: a separate shell (navy sidebar with gold highlights, glass panels, a 3D fantasy kingdom hero) with plain, information-dense
    management pages. Nothing here is used by the learner app. */
-.ap { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr); max-width: 100%; }
-.ap-topbar { display: flex; align-items: center; gap: 10px; padding: 8px var(--gutter); background: #151a52; color: #fff; border-bottom: 1px solid var(--edge-color); position: sticky; top: 0; z-index: var(--z-nav); max-width: 100%; min-width: 0; overflow: hidden; }
+.ap { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); max-width: 100%; }
+.ap-topbar { display: flex; align-items: center; gap: 10px; padding: calc(8px + var(--safe-top)) max(var(--gutter), var(--safe-right)) 8px max(var(--gutter), var(--safe-left)); background: #151a52; color: #fff; border-bottom: 1px solid var(--edge-color); position: sticky; top: 0; z-index: var(--z-nav); max-width: 100%; min-width: 0; overflow: hidden; }
 .ap-top-brand { font-family: var(--font-head); font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ap-who { font-size: 0.85rem; opacity: 0.85; max-width: 38vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ap-burger { background: #232a7a; color: #8fd0e0; }
+.ap-backdrop { position: fixed; inset: 0; z-index: 25; background: rgba(15, 19, 58, 0.45); }
 
 .ap-side {
-  position: fixed; z-index: 30; top: 58px; bottom: 0; left: 0; width: min(290px, 86vw); transform: translateX(-102%); transition: transform var(--t-med) var(--ease);
-  display: flex; flex-direction: column; gap: 10px; padding: 14px 12px; overflow-y: auto;
+  position: fixed; z-index: 30; top: calc(60px + var(--safe-top)); bottom: 0; left: 0; width: min(290px, 86vw); transform: translateX(-102%); transition: transform var(--t-med) var(--ease);
+  display: flex; flex-direction: column; gap: 10px; padding: 14px 12px calc(14px + var(--safe-bottom)) max(12px, var(--safe-left)); overflow-y: auto; overscroll-behavior: contain;
   background: linear-gradient(180deg, #1b2166 0%, #121648 60%, #0d1038 100%); color: #e8ebff; border-right: 1px solid var(--edge-color);
 }
 .ap-side.is-open { transform: none; }
@@ -35,8 +36,8 @@
 
 @media (min-width: 960px) {
   .ap { grid-template-columns: 270px minmax(0, 1fr); }
-  .ap-topbar { display: none; }
-  .ap-side { position: sticky; top: 0; height: 100vh; transform: none; width: auto; transition: none; visibility: visible; pointer-events: auto; }
+  .ap-topbar, .ap-backdrop { display: none; }
+  .ap-side { position: sticky; top: 0; height: 100vh; height: 100dvh; transform: none; width: auto; transition: none; visibility: visible; pointer-events: auto; padding-top: max(14px, var(--safe-top)); }
   .ap-main { padding-top: 20px; }
 }
 

@@ -1,17 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
-import { AlertCircle, ArrowRight, Check, CheckCircle2, Circle, Loader2, Minus, Mic, Settings2 } from 'lucide-react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { AlertCircle, ArrowRight, Check, CheckCircle2, Circle, Loader2, Minus, Mic, RefreshCw, Settings2 } from 'lucide-react'
+import { ApiError } from '../../api/client'
 import { speaking } from '../../api/endpoints'
 import type {
-  Level, ReviewAgentEvent, ReviewAgentName, SpeakingAdventure, SpeakingCharacter, SpeakingFeedback, SpeakingFeedbackRequest, SpeakingLanguage, SpeakingNextActivity,
-  SpeakingQuest, SpeakingTurn,
+  Level, ReviewAgentEvent, ReviewAgentName, SpeakingAdventure, SpeakingCharacter, SpeakingFeedback, SpeakingFeedbackRequest, SpeakingJournalEntry,
+  SpeakingLanguage, SpeakingNextActivity, SpeakingQuest, SpeakingTurn,
 } from '../../api/types'
 import { useI18n, type MessageKey } from '../../i18n/i18n'
 import { LoadingBlock } from '../../ui/primitives'
 import { LanguageLabel } from './LanguageCards'
-import { journal } from './journalStore'
+import { createClientSessionId, journal, submitJournalOnce } from './journalStore'
 import { SpeakDrill } from './SpeakDrill'
+
+const MAX_SUMMARY_POLLS = 45
 
 export function formatDuration(seconds: number): string {
   const total = Number.isFinite(seconds) ? Math.max(0, Math.round(seconds)) : 0
@@ -31,8 +34,8 @@ export function toTurns(lines: { speaker: 'you' | 'waiter'; text: string }[]): S
 }
 
 /* ---------------------------------------------------------------------------------------------------------------- the review team */
-type AgentState = 'working' | 'done' | 'skipped' | 'failed'
-interface Team {
+export type AgentState = 'working' | 'done' | 'skipped' | 'failed'
+export interface Team {
   planned: ReviewAgentName[]
   state: Partial<Record<ReviewAgentName, AgentState>>
   /** The parts the agents have reported so far, merged. Each agent adds only its own fields. */
@@ -43,6 +46,18 @@ interface Team {
 }
 const EMPTY_TEAM: Team = { planned: [], state: {}, parts: {}, nextActivity: null, final: null, failed: false }
 
+export function teamFromJournalEntry(entry: SpeakingJournalEntry): Team {
+  const states = entry.agent_states
+  return {
+    planned: states?.planned ?? [],
+    state: states?.state ?? {},
+    parts: states?.parts ?? {},
+    nextActivity: states?.next_activity ?? entry.feedback?.next_activity ?? null,
+    final: entry.feedback ?? null,
+    failed: entry.status === 'failed' && !(entry.feedback?.available ?? false),
+  }
+}
+
 const TEAM_LABEL: Record<ReviewAgentName, MessageKey> = {
   analyst: 'speak.team.analyst', quest: 'speak.team.quest', practice: 'speak.team.practice', coach: 'speak.team.coach',
 }
@@ -51,7 +66,7 @@ const STATE_LABEL: Record<AgentState, MessageKey> = {
 }
 
 /** The review so far, in the shape the review sections understand: the finished review when it has arrived, otherwise what the agents have reported. */
-function reviewSoFar(team: Team, learnerTurns: number, seconds: number): SpeakingFeedback | null {
+export function reviewSoFar(team: Team, learnerTurns: number, seconds: number): SpeakingFeedback | null {
   if (team.final) return team.final
   if (team.planned.length === 0) return null
   const worked = Object.values(team.state).some((s) => s === 'done')
@@ -64,7 +79,7 @@ function reviewSoFar(team: Team, learnerTurns: number, seconds: number): Speakin
   }
 }
 
-function TeamStrip({ team }: { team: Team }) {
+export function TeamStrip({ team }: { team: Team }) {
   const { t } = useI18n()
   return (
     <ol className="sk-team" aria-label={t('speak.team.label')} aria-live="polite">
@@ -254,13 +269,14 @@ export function ReviewBody({
 }
 
 /**
- * End-of-session summary. Duration and turn counts come from the session itself. The rest comes from a team of agents on the server (an analyst, a quest
- * judge, a practice builder and a coach) whose results are shown the moment each one finishes, so nothing waits for the slowest. Pronunciation is never
- * scored.
+ * End-of-session summary. Duration and turn counts come from the session itself. The finished conversation is persisted
+ * immediately in the learner's Speaking Journal (`POST /speaking/journal`) while the server runs the four-agent review team
+ * independently of frontend navigation; if the journal endpoint is absent in legacy mocks it falls back to SSE streaming.
  */
 export function SpeakSummary({
-  language, level, scenarioId, seconds, turns, onAgain, onChange, character = null, quest = null, onNext,
+  clientSessionId, language, level, scenarioId, seconds, turns, onAgain, onChange, character = null, quest = null, onNext,
 }: {
+  clientSessionId?: string
   language: SpeakingLanguage
   level: Level
   scenarioId: string
@@ -273,54 +289,174 @@ export function SpeakSummary({
   onNext?: (activity: SpeakingNextActivity) => void
 }) {
   const { t } = useI18n()
+  const queryClient = useQueryClient()
   const learnerTurns = turns.filter((x) => x.speaker === 'learner').length
   const adventure = useQuery({ queryKey: ['speaking', 'adventure'], queryFn: speaking.adventure, staleTime: 5 * 60_000 })
   const [team, setTeam] = useState<Team>(EMPTY_TEAM)
-  const [settled, setSettled] = useState(learnerTurns === 0) // nothing to review when the learner never spoke
-  const asked = useRef(false)
+  const [settled, setSettled] = useState(learnerTurns === 0)
+  const [entryId, setEntryId] = useState<string | null>(null)
+  const [pollTimedOut, setPollTimedOut] = useState(false)
+  const [retrying, setRetrying] = useState(false)
+  const [saveAttempt, setSaveAttempt] = useState(0)
+  const sessionId = useRef(clientSessionId ?? createClientSessionId())
+  const startedAttempt = useRef(-1)
   const alive = useRef(true)
+  const pollTimerRef = useRef<number | undefined>(undefined)
 
   useEffect(() => {
     alive.current = true
-    return () => { alive.current = false }
+    return () => {
+      alive.current = false
+      if (pollTimerRef.current !== undefined) window.clearTimeout(pollTimerRef.current)
+    }
   }, [])
 
-  useEffect(() => {
-    if (asked.current || learnerTurns === 0) return
-    asked.current = true
-    const body: SpeakingFeedbackRequest = {
-      language: language.code, level, scenario: scenarioId, duration_seconds: Math.min(3600, Math.max(0, Math.round(seconds))), turns,
-      ...(character ? { character: character.id } : {}), ...(quest ? { quest: quest.id } : {}),
-    }
-    const onEvent = (name: string, data: unknown) => {
-      if (!alive.current) return
-      if (name === 'start') {
-        const planned = (data as { agents?: ReviewAgentName[] }).agents ?? []
-        setTeam((cur) => ({ ...cur, planned, state: Object.fromEntries(planned.map((a) => [a, 'working' as AgentState])) }))
-      } else if (name === 'agent') {
-        const ev = data as ReviewAgentEvent
-        setTeam((cur) => ({
-          ...cur,
-          state: { ...cur.state, [ev.agent]: ev.status },
-          parts: ev.data && ev.agent !== 'coach' ? { ...cur.parts, ...ev.data } : cur.parts,
-          nextActivity: ev.agent === 'coach' && ev.data ? ((ev.data as { next_activity?: SpeakingNextActivity }).next_activity ?? null) : cur.nextActivity,
-        }))
-      } else if (name === 'complete') {
-        setTeam((cur) => ({ ...cur, final: data as SpeakingFeedback }))
+  const startBoundedPoll = useCallback(
+    (id: string) => {
+      let attempts = 0
+      const step = async () => {
+        if (!alive.current) return
+        try {
+          const latest = await speaking.journalEntry(id)
+          if (!alive.current) return
+          setTeam(teamFromJournalEntry(latest))
+          if (latest.status === 'completed' || latest.status === 'failed') {
+            setPollTimedOut(false)
+            setSettled(true)
+            void queryClient.invalidateQueries({ queryKey: ['speaking', 'journal'] })
+            return
+          }
+          attempts += 1
+          if (attempts >= MAX_SUMMARY_POLLS) {
+            setPollTimedOut(true)
+            setSettled(true)
+            return
+          }
+          pollTimerRef.current = window.setTimeout(() => void step(), 900)
+        } catch {
+          if (!alive.current) return
+          setTeam((cur) => ({ ...cur, failed: true }))
+          setSettled(true)
+        }
       }
+      if (pollTimerRef.current !== undefined) window.clearTimeout(pollTimerRef.current)
+      pollTimerRef.current = window.setTimeout(() => void step(), 700)
+    },
+    [queryClient],
+  )
+
+  useEffect(() => {
+    if (startedAttempt.current === saveAttempt) return
+    startedAttempt.current = saveAttempt
+
+    const clampedSeconds = Math.min(3600, Math.max(0, Math.round(seconds)))
+
+    const startStreamFallback = () => {
+      if (learnerTurns === 0) {
+        setSettled(true)
+        return
+      }
+      const body: SpeakingFeedbackRequest = {
+        language: language.code, level, scenario: scenarioId, duration_seconds: clampedSeconds, turns,
+        ...(character ? { character: character.id } : {}), ...(quest ? { quest: quest.id } : {}),
+      }
+      const onEvent = (name: string, data: unknown) => {
+        if (!alive.current) return
+        if (name === 'start') {
+          const planned = (data as { agents?: ReviewAgentName[] }).agents ?? []
+          setTeam((cur) => ({ ...cur, planned, state: Object.fromEntries(planned.map((a) => [a, 'working' as AgentState])) }))
+        } else if (name === 'agent') {
+          const ev = data as ReviewAgentEvent
+          setTeam((cur) => ({
+            ...cur,
+            state: { ...cur.state, [ev.agent]: ev.status },
+            parts: ev.data && ev.agent !== 'coach' ? { ...cur.parts, ...ev.data } : cur.parts,
+            nextActivity: ev.agent === 'coach' && ev.data ? ((ev.data as { next_activity?: SpeakingNextActivity }).next_activity ?? null) : cur.nextActivity,
+          }))
+        } else if (name === 'complete') {
+          setTeam((cur) => ({ ...cur, final: data as SpeakingFeedback }))
+        }
+      }
+      speaking.reviewStream(body, onEvent)
+        .catch(() => { if (alive.current) setTeam((cur) => ({ ...cur, failed: true })) })
+        .finally(() => { if (alive.current) setSettled(true) })
     }
-    speaking.reviewStream(body, onEvent)
-      .catch(() => { if (alive.current) setTeam((cur) => ({ ...cur, failed: true })) })
-      .finally(() => { if (alive.current) setSettled(true) })
-  }, [character, language.code, learnerTurns, level, quest, scenarioId, seconds, turns])
+
+    submitJournalOnce(sessionId.current, () =>
+      speaking.createJournal({
+        client_session_id: sessionId.current,
+        language: language.code,
+        level,
+        scenario: scenarioId,
+        duration_seconds: clampedSeconds,
+        turns,
+        ...(character ? { character: character.id } : {}),
+        ...(quest ? { quest: quest.id } : {}),
+      }),
+    )
+      .then((entry) => {
+        void queryClient.invalidateQueries({ queryKey: ['speaking', 'journal'] })
+        if (!alive.current) return
+        setEntryId(entry.id)
+        setPollTimedOut(false)
+        setTeam(teamFromJournalEntry(entry))
+        if (entry.status === 'completed' || entry.status === 'failed') {
+          setSettled(true)
+        } else {
+          startBoundedPoll(entry.id)
+        }
+      })
+      .catch((err) => {
+        if (!alive.current) return
+        if (err instanceof ApiError && err.status === 404) {
+          startStreamFallback()
+          return
+        }
+        setTeam((cur) => ({ ...cur, failed: true }))
+        setSettled(true)
+      })
+  }, [character, language.code, learnerTurns, level, queryClient, quest, saveAttempt, scenarioId, seconds, startBoundedPoll, turns])
+
+  const retryReview = async () => {
+    if (retrying) return
+    if (!entryId) {
+      setTeam(EMPTY_TEAM)
+      setSettled(false)
+      setPollTimedOut(false)
+      setSaveAttempt((n) => n + 1)
+      return
+    }
+    setRetrying(true)
+    setPollTimedOut(false)
+    setSettled(false)
+    try {
+      const entry = await speaking.retryJournal(entryId)
+      if (!alive.current) return
+      setTeam(teamFromJournalEntry(entry))
+      void queryClient.invalidateQueries({ queryKey: ['speaking', 'journal'] })
+      if (entry.status === 'completed' || entry.status === 'failed') {
+        setSettled(true)
+      } else {
+        startBoundedPoll(entry.id)
+      }
+    } catch {
+      if (!alive.current) return
+      setTeam((cur) => ({ ...cur, failed: true }))
+      setSettled(true)
+    } finally {
+      if (alive.current) setRetrying(false)
+    }
+  }
 
   const fb = reviewSoFar(team, learnerTurns, seconds)
   const working = team.planned.some((a) => (team.state[a] ?? 'working') === 'working')
-  // Remember this review for the Speaking Journal (in this tab's memory only) once the team has finished.
-  const saved = useRef(false)
+  // Sync latest settled entry into tab memory for callers/tests inspecting journalStore.
+  const syncedRevision = useRef('')
   useEffect(() => {
-    if (saved.current || !settled) return
-    saved.current = true
+    if (!settled) return
+    const key = `${sessionId.current}:${team.final ? 'final' : team.failed ? 'failed' : 'partial'}`
+    if (syncedRevision.current === key) return
+    syncedRevision.current = key
     journal.set({
       finishedAt: Date.now(), languageCode: language.code, languageName: language.name, level, seconds, mode: quest ? 'quest' : 'free',
       character, quest, turns, feedback: team.final ?? (team.failed ? null : fb),
@@ -344,9 +480,28 @@ export function SpeakSummary({
       </section>
 
       {learnerTurns === 0 && <div className="notice" role="status">{t('speak.sum.none')}</div>}
-      {learnerTurns > 0 && team.planned.length === 0 && !team.failed && <LoadingBlock rows={3} />}
+      {learnerTurns > 0 && team.planned.length === 0 && !team.failed && !pollTimedOut && <LoadingBlock rows={3} />}
       {team.planned.length > 0 && <TeamStrip team={team} />}
-      {unavailable && <div className="notice notice-warn" role="status">{t('speak.sum.unavailable')}</div>}
+      {pollTimedOut && (
+        <div className="notice notice-warn row between" role="status">
+          <span>{t('speak.journal.pollTimeout')}</span>
+          {entryId && (
+            <button type="button" className="btn btn-sm btn-soft" disabled={retrying} onClick={() => void retryReview()}>
+              <RefreshCw size={15} aria-hidden /> {retrying ? t('speak.journal.retrying') : t('speak.journal.retry')}
+            </button>
+          )}
+        </div>
+      )}
+      {unavailable && (
+        <div className="notice notice-warn row between" role="status">
+          <span>{t('speak.sum.unavailable')}</span>
+          {learnerTurns > 0 && (
+            <button type="button" className="btn btn-sm btn-soft" disabled={retrying} onClick={() => void retryReview()}>
+              <RefreshCw size={15} aria-hidden /> {retrying ? t('speak.journal.retrying') : t('speak.journal.retry')}
+            </button>
+          )}
+        </div>
+      )}
 
       <ReviewBody language={language} fb={fb} turns={turns} quest={quest} adventure={adventure.data} onNext={team.final || !working ? onNext : undefined} />
 

@@ -6,6 +6,7 @@ import { settings } from '../../api/endpoints'
 import { ApiError } from '../../api/client'
 import type { SettingsOut } from '../../api/types'
 import { useAuth } from '../../auth/auth'
+import { isNativePlatform } from '../../config'
 import { useI18n } from '../../i18n/i18n'
 import EmailPreferences from './EmailPreferences'
 import { SoundToggle } from '../../ui/SoundToggle'
@@ -98,7 +99,7 @@ function SettingsView({ s }: { s: SettingsOut }) {
 
       <section className="panel row between" aria-label={t('settings.sound.session')}>
         <div className="row"><SoundToggle /><span>{t('settings.sound')}</span></div>
-        <button type="button" className="btn btn-soft" onClick={() => void signOut().then(() => navigate('/', { replace: true }))}>
+        <button type="button" className="btn btn-soft" onClick={() => void signOut().then(() => navigate(isNativePlatform() ? '/login' : '/', { replace: true }))}>
           <LogOut size={18} aria-hidden /> {t('nav.logout')}
         </button>
       </section>

@@ -1,14 +1,14 @@
 /* Landing page + login: immersive hero scene, comic panels. */
 
-.l-nav { position: sticky; top: 0; z-index: var(--z-nav); background: rgba(246, 249, 253, 0.94); border-bottom: 1px solid var(--edge-color); backdrop-filter: blur(6px); }
+.l-nav { position: sticky; top: 0; z-index: var(--z-nav); padding-top: var(--safe-top); background: rgba(246, 249, 253, 0.94); border-bottom: 1px solid var(--edge-color); backdrop-filter: blur(6px); }
 .l-nav-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 68px; }
 .l-links { display: none; align-items: center; gap: 18px; }
-.l-links a:not(.btn) { color: var(--ink); text-decoration: none; font-weight: 800; padding: 8px 4px; }
+.l-links a:not(.btn) { color: var(--ink); text-decoration: none; font-weight: 800; padding: 8px 4px; min-height: 44px; display: inline-flex; align-items: center; }
 .l-links a:not(.btn):hover { color: var(--violet-600); text-decoration: underline; text-underline-offset: 4px; }
 .l-actions { display: flex; gap: 8px; align-items: center; }
-.l-links.is-open { display: grid; position: absolute; top: 68px; left: 0; right: 0; background: var(--night-800); padding: 16px var(--gutter) 20px; border-bottom: 1px solid var(--edge-color); gap: 8px; box-shadow: var(--pop); }
+.l-links.is-open { display: grid; position: absolute; top: 100%; left: 0; right: 0; background: var(--night-800); padding: 16px max(var(--gutter), var(--safe-left)) 20px max(var(--gutter), var(--safe-right)); border-bottom: 1px solid var(--edge-color); gap: 8px; box-shadow: var(--pop); }
 .lang-switch { display: inline-flex; border: 1px solid var(--edge-color); border-radius: var(--r-pill); overflow: hidden; background: var(--night-700); }
-.lang-switch button { min-height: 40px; min-width: 48px; padding: 4px 12px; border: 0; background: transparent; color: var(--ink); font-weight: 800; }
+.lang-switch button { min-height: 44px; min-width: 48px; padding: 4px 12px; border: 0; background: transparent; color: var(--ink); font-weight: 800; }
 .lang-switch button[aria-pressed='true'] { background: var(--violet-500); color: #fff; }
 
 .l-section { padding-top: 32px; padding-bottom: 32px; }
@@ -59,13 +59,13 @@
 .panel-1 .feature-icon { background: var(--teal-400); } .panel-2 .feature-icon { background: var(--gold-400); }
 .cta-card { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
 
-.l-foot { margin-top: 32px; padding: 28px 0 40px; border-top: 1px solid var(--edge-color); background: rgba(246, 249, 253, 0.9); }
+.l-foot { margin-top: 32px; padding: 28px 0 calc(40px + var(--safe-bottom)); border-top: 1px solid var(--edge-color); background: rgba(246, 249, 253, 0.9); }
 .l-foot-in { display: grid; gap: 12px; }
-.l-foot nav { display: flex; gap: 18px; flex-wrap: wrap; }
-.l-foot nav a { font-weight: 800; text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; }
+.l-foot nav { display: flex; gap: 12px 18px; flex-wrap: wrap; }
+.l-foot nav a { font-weight: 800; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; padding: 4px 2px; }
 
 /* login */
-.login { min-height: 100vh; display: grid; place-items: center; padding: 24px var(--gutter); }
+.login { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: calc(24px + var(--safe-top)) max(var(--gutter), var(--safe-right)) calc(24px + var(--safe-bottom)) max(var(--gutter), var(--safe-left)); }
 .login-card { max-width: 480px; width: 100%; padding: 0; }
 .login-scene { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55; z-index: 0; }
 .login-body { position: relative; z-index: 1; display: grid; justify-items: center; gap: 12px; text-align: center; padding: 28px 22px; background: linear-gradient(180deg, rgba(246, 249, 253, 0.55), rgba(246, 249, 253, 0.94)); }
@@ -98,7 +98,7 @@
 .login-google { display: grid; justify-items: center; width: 100%; padding: 6px 0 2px; }
 .login-secure { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--teal-500); }
 @media (max-width: 820px) {
-  .login { padding: 20px var(--gutter) calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .login { padding: 20px var(--gutter) calc(24px + var(--safe-bottom)); }
   .login-shell { grid-template-columns: minmax(0, 1fr); }
   .login-brand { justify-items: center; text-align: center; }
   .login-perks { justify-items: start; }

@@ -46,6 +46,7 @@ function DragTile({ tile, disabled, onTap, label }: { tile: Tile; disabled?: boo
     <button
       type="button"
       ref={setNodeRef}
+      style={isDragging ? { touchAction: 'none' } : undefined}
       className={`tile ${isDragging ? 'tile-ghost' : ''}`}
       disabled={disabled}
       onClick={onTap}
@@ -64,7 +65,7 @@ function SortTile({ tile, disabled, onTap, label }: { tile: Tile; disabled?: boo
     <button
       type="button"
       ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
+      style={{ transform: CSS.Transform.toString(transform), transition, ...(isDragging ? { touchAction: 'none' } : {}) }}
       className={`tile tile-placed ${isDragging ? 'tile-ghost' : ''}`}
       disabled={disabled}
       onClick={onTap}

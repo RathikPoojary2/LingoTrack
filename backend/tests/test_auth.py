@@ -1,5 +1,6 @@
 """Auth endpoint tests (MOCKED Google verification, isolated SQLite database)."""
 from datetime import datetime, timedelta, timezone
+import uuid
 
 import jwt
 from sqlalchemy import select
@@ -239,3 +240,113 @@ def test_session_token_contains_only_user_id_and_timestamps():
     token = create_access_token(uuid.uuid4(), get_settings())
     claims = jwt.decode(token, options={"verify_signature": False})
     assert set(claims) == {"sub", "iat", "exp"}
+
+
+# --- native Android Google auth + rotating refresh sessions ----------------
+
+def test_native_google_login_returns_bearer_token_and_authenticates_protected_routes(client, session_factory):
+    from app.models.refresh_session import RefreshSession
+
+    res = client.post("/auth/google/native", json={"credential": "alice-token"})
+    assert res.status_code == 200
+    body = res.json()
+    assert body["token_type"] == "bearer"
+    assert body["expires_in"] == 15 * 60
+    assert body["refresh_expires_in"] == 30 * 86400
+    assert len(body["refresh_token"]) >= 32
+    assert body["user"]["email"] == "alice@example.com"
+    assert body["user"]["role"] == "learner"
+    assert "google_sub" not in body["user"]
+    assert "set-cookie" not in res.headers
+
+    # Only HMAC-SHA256 hash (64 hex chars) is stored in PostgreSQL; never plaintext.
+    with session_factory() as db:
+        rows = list(db.scalars(select(RefreshSession)))
+        assert len(rows) == 1
+        assert len(rows[0].token_hash) == 64
+        assert rows[0].token_hash != body["refresh_token"]
+
+    token = body["access_token"]
+    client.cookies.clear()
+    me = client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
+    assert me.status_code == 200
+    assert me.json()["email"] == "alice@example.com"
+    # Role enforcement still applies on admin routes for native learner Bearer tokens.
+    assert client.get("/admin/overview", headers={"Authorization": f"Bearer {token}"}).status_code == 403
+
+
+def test_native_refresh_rotates_tokens_and_detects_reuse_across_family(client, session_factory):
+    from app.models.refresh_session import RefreshSession
+
+    res = client.post("/auth/google/native", json={"credential": "alice-token"})
+    first = res.json()
+    client.cookies.clear()
+
+    # Rotate 1 -> 2
+    r2 = client.post("/auth/native/refresh", json={"refresh_token": first["refresh_token"]})
+    assert r2.status_code == 200
+    second = r2.json()
+    assert second["refresh_token"] != first["refresh_token"]
+    assert second["access_token"] != first["access_token"]
+    assert client.get("/auth/me", headers={"Authorization": f"Bearer {second['access_token']}"}).status_code == 200
+
+    # Replaying the already-used refresh token #1 revokes the entire token family immediately!
+    reuse = client.post("/auth/native/refresh", json={"refresh_token": first["refresh_token"]})
+    assert reuse.status_code == 401
+    assert client.post("/auth/native/refresh", json={"refresh_token": second["refresh_token"]}).status_code == 401
+    # Previously issued active access JWTs in the revoked family must immediately stop working too.
+    assert client.get("/auth/me", headers={"Authorization": f"Bearer {second['access_token']}"}).status_code == 401
+    with session_factory() as db:
+        rows = list(db.scalars(select(RefreshSession)))
+        assert len(rows) == 2
+        assert all(r.revoked_at is not None and r.revoke_reason == "reuse_detected" for r in rows)
+
+
+def test_native_logout_revokes_session_family_and_blocks_existing_access_token(client):
+    res = client.post("/auth/google/native", json={"credential": "alice-token"})
+    body = res.json()
+    client.cookies.clear()
+
+    out = client.post(
+        "/auth/logout",
+        json={"refresh_token": body["refresh_token"]},
+        headers={"Authorization": f"Bearer {body['access_token']}"},
+    )
+    assert out.status_code == 204
+    assert client.get("/auth/me", headers={"Authorization": f"Bearer {body['access_token']}"}).status_code == 401
+    assert client.post("/auth/native/refresh", json={"refresh_token": body["refresh_token"]}).status_code == 401
+
+
+def test_native_refresh_respects_absolute_lifetime_cap(client, session_factory):
+    from app.models.refresh_session import RefreshSession
+
+    res = client.post("/auth/google/native", json={"credential": "alice-token"})
+    rt = res.json()["refresh_token"]
+    client.cookies.clear()
+    with session_factory() as db:
+        row = db.scalar(select(RefreshSession))
+        row.absolute_expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+        db.commit()
+    assert client.post("/auth/native/refresh", json={"refresh_token": rt}).status_code == 401
+
+
+def test_native_bearer_rejects_disabled_tampered_or_missing_sid_tokens(client, session_factory):
+    res = client.post("/auth/google/native", json={"credential": "alice-token"})
+    body = res.json()
+    token = body["access_token"]
+    client.cookies.clear()
+
+    assert client.get("/auth/me", headers={"Authorization": f"Bearer {token}tampered"}).status_code == 401
+    assert client.get("/auth/me", headers={"Authorization": "Basic dXNlcjpwYXNz"}).status_code == 401
+
+    # Web/cookie-style JWT lacking `sid` cannot be used as a native Bearer token.
+    stateless = create_access_token(uuid.UUID(body["user"]["id"]), get_settings())
+    assert client.get("/auth/me", headers={"Authorization": f"Bearer {stateless}"}).status_code == 401
+
+    with session_factory() as db:
+        user = db.scalar(select(User))
+        user.status = "disabled"
+        db.commit()
+    assert client.get("/auth/me", headers={"Authorization": f"Bearer {token}"}).status_code == 403
+    assert client.post("/auth/native/refresh", json={"refresh_token": body["refresh_token"]}).status_code == 403
+    assert client.post("/auth/google/native", json={"credential": "alice-token"}).status_code == 403

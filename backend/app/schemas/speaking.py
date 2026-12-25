@@ -177,6 +177,7 @@ class FeedbackRequest(BaseModel):
     turns: list[FeedbackTurn] = Field(max_length=60)
     character: str | None = Field(default=None, pattern=ID_PATTERN, max_length=41)
     quest: str | None = Field(default=None, pattern=ID_PATTERN, max_length=41)
+    client_session_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9._-]{4,80}$", max_length=80)
 
 
 class UsefulPhrase(BaseModel):
@@ -255,3 +256,50 @@ class AgentEvent(BaseModel):
     status: Literal["done", "failed", "skipped"]
     note: str = ""
     data: dict | None = None
+
+
+# ---------------------------------------------------------------- persistent speaking journal
+JournalMode = Literal["free", "quest"]
+JournalStatus = Literal["pending", "processing", "completed", "failed"]
+CLIENT_SESSION_ID_PATTERN = r"^[A-Za-z0-9._-]{4,80}$"
+
+
+class JournalCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    client_session_id: str = Field(pattern=CLIENT_SESSION_ID_PATTERN, min_length=4, max_length=80)
+    language: str = Field(pattern=LANGUAGE_CODE_PATTERN, max_length=12)
+    level: Level
+    scenario: ScenarioId
+    duration_seconds: int = Field(ge=0, le=3600)
+    turns: list[FeedbackTurn] = Field(max_length=60)
+    character: str | None = Field(default=None, pattern=ID_PATTERN, max_length=41)
+    quest: str | None = Field(default=None, pattern=ID_PATTERN, max_length=41)
+    finished_at: datetime | None = None
+
+
+class SpeakingJournalEntryOut(BaseModel):
+    id: str
+    client_session_id: str
+    language_code: str
+    language_name: str
+    level: Level
+    scenario: ScenarioId
+    mode: JournalMode
+    character_id: str | None
+    quest_id: str | None
+    duration_seconds: int
+    learner_turns: int
+    turns: list[FeedbackTurn]
+    status: JournalStatus
+    agent_states: dict | None = None
+    feedback: FeedbackOut | None = None
+    error_message: str | None = None
+    finished_at: datetime
+    created_at: datetime
+    updated_at: datetime
+
+
+class SpeakingJournalListOut(BaseModel):
+    items: list[SpeakingJournalEntryOut]
+    total: int

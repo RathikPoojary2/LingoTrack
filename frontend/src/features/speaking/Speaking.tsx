@@ -1,12 +1,20 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, Gauge, Languages as TranslateIcon, Lightbulb, Map as MapIcon, MessageCircleQuestion, MessageSquareText, Mic, MicOff, Pause, Play, RefreshCw, Repeat, Sparkles, Square, Volume2, VolumeX } from 'lucide-react'
 import { LanguageFlag } from '../../ui/flags'
 import { learn, settings as settingsApi, speaking } from '../../api/endpoints'
 import { ApiError } from '../../api/client'
 import type { SpeakingCharacter, SpeakingLanguage, SpeakingNextActivity, SpeakingOptions, SpeakingQuest } from '../../api/types'
+import { isNativePlatform } from '../../config'
 import { useI18n, type MessageKey } from '../../i18n/i18n'
+import { checkMicrophonePermission, ensureMicrophonePermission, openAppSettings } from '../../platform/audioPermissions'
+import {
+  registerActiveSessionGuard,
+  registerBackInterceptor,
+  registerBackOverlay,
+  subscribeAppVisibility,
+} from '../../platform/nativeLifecycle'
 import { Mascot, type MascotMood } from '../../ui/Mascot'
 import { ErrorState, LoadingBlock, useReducedMotion } from '../../ui/primitives'
 import { Waveform } from '../../ui/Waveform'
@@ -14,6 +22,7 @@ import { Guard } from '../../ui/three/Showcase3D'
 import { useRenderer } from '../../ui/three/graphics'
 import { LiveSession, type LiveErrorKind, type LiveStatus, type Speaker } from './liveSession'
 import { GREETING, LanguageCards, LanguageSummary, type Choice } from './LanguageCards'
+import { createClientSessionId, submitJournalOnce } from './journalStore'
 import { formatDuration, SpeakSummary, toTurns } from './SpeakSummary'
 import { AdventureMap, AreaNav, AREAS, CharacterCollection, CharacterPicker, ChosenCharacter, QuestBoard, type Area } from './Adventure'
 import { type AvatarState } from './CharacterAvatar'
@@ -139,6 +148,7 @@ function SpeakingFlow({ options, learningCode, interfaceName, characters, nav, o
   const { t } = useI18n()
   const reduce = useReducedMotion()
   const renderer = useRenderer()
+  const queryClient = useQueryClient()
 
   const [phase, setPhase] = useState<Phase>('stage')
   const [choice, setChoice] = useState<Choice>({
@@ -164,6 +174,7 @@ function SpeakingFlow({ options, learningCode, interfaceName, characters, nav, o
   const [seconds, setSeconds] = useState(0)
   const session = useRef<LiveSession | null>(null)
   const liveSince = useRef<number | null>(null)
+  const clientSessionId = useRef(createClientSessionId())
 
   const language: SpeakingLanguage | undefined = options.languages.find((l) => l.code === choice.language)
   const character: SpeakingCharacter | null = characters.find((c) => c.id === (quest ? quest.character_id : characterId)) ?? null
@@ -171,6 +182,48 @@ function SpeakingFlow({ options, learningCode, interfaceName, characters, nav, o
   const phrases = useTryPhrases(choice.language === learningCode)
 
   useEffect(() => () => session.current?.stop(), [])
+
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden && session.current) {
+        if (typeof session.current.stopForBackground === 'function') {
+          session.current.stopForBackground(t('speak.err.mic.background'))
+        } else {
+          session.current.stop()
+        }
+        session.current = null
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    const unsubscribe = isNativePlatform()
+      ? subscribeAppVisibility((isActive) => {
+          if (!isActive && session.current) {
+            if (typeof session.current.stopForBackground === 'function') {
+              session.current.stopForBackground(t('speak.err.mic.background'))
+            } else {
+              session.current.stop()
+            }
+            session.current = null
+          } else if (isActive && (errorKind === 'mic-denied' || errorKind === 'mic-permanent')) {
+            void checkMicrophonePermission().then((perm) => {
+              if (perm === 'granted') {
+                setError(null)
+                setErrorKind(null)
+              }
+            })
+          }
+        })
+      : null
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
+      unsubscribe?.()
+    }
+  }, [errorKind, t])
+
+  useEffect(() => {
+    if (!confirmChange) return
+    return registerBackOverlay(() => setConfirmChange(false))
+  }, [confirmChange])
 
   const bankTime = () => {
     if (liveSince.current !== null) {
@@ -183,7 +236,12 @@ function SpeakingFlow({ options, learningCode, interfaceName, characters, nav, o
   const begin = async (reconnect = false) => {
     setError(null)
     setErrorKind(null)
-    if (!reconnect) { setLines([]); setSeconds(0); liveSince.current = null }
+    if (!reconnect) {
+      setLines([])
+      setSeconds(0)
+      liveSince.current = null
+      clientSessionId.current = createClientSessionId()
+    }
     setLearnerSpoke(false)
     setStream(null)
     setConfirmChange(false)
@@ -193,6 +251,21 @@ function SpeakingFlow({ options, learningCode, interfaceName, characters, nav, o
     setCueNote('')
     setPhase('stage')
     setScreen('talk') // Start opens a fresh page for the live conversation
+    if (isNativePlatform()) {
+      const perm = await ensureMicrophonePermission()
+      if (perm !== 'granted') {
+        const permKind = perm === 'permanently-denied' ? 'mic-permanent' : 'mic-denied'
+        setStatus('error')
+        setReconnecting(false)
+        setErrorKind(permKind)
+        setError(
+          perm === 'permanently-denied'
+            ? t('speak.err.mic.permanent')
+            : 'Microphone access was blocked. Allow the microphone and press Reconnect.',
+        )
+        return
+      }
+    }
     try {
       const out = await speaking.session(quest ? quest.scenario : scenario.id, choice.language, choice.level, quest ? { quest: quest.id } : character ? { character: character.id } : {})
       const live = new LiveSession(out, {
@@ -222,6 +295,7 @@ function SpeakingFlow({ options, learningCode, interfaceName, characters, nav, o
           }),
       })
       if (muted) live.setSpeakerMuted(true)
+      live.prewarmPlayback?.()
       session.current = live
       live.start()
     } catch (e) {
@@ -235,8 +309,28 @@ function SpeakingFlow({ options, learningCode, interfaceName, characters, nav, o
   }
 
   const end = () => {
+    const totalSeconds = Math.min(3600, Math.max(0, Math.round(seconds + (liveSince.current ? (Date.now() - liveSince.current) / 1000 : 0))))
     session.current?.stop()
     session.current = null
+    if (language && lines.length > 0) {
+      const sid = clientSessionId.current
+      void submitJournalOnce(sid, () =>
+        speaking.createJournal({
+          client_session_id: sid,
+          language: language.code,
+          level: choice.level,
+          scenario: scenario.id,
+          duration_seconds: totalSeconds,
+          turns: toTurns(lines),
+          ...(character ? { character: character.id } : {}),
+          ...(quest ? { quest: quest.id } : {}),
+        }),
+      )
+        .then(() => {
+          void queryClient.invalidateQueries({ queryKey: ['speaking', 'journal'] })
+        })
+        .catch(() => {})
+    }
     setPhase('summary')
   }
 
@@ -257,6 +351,7 @@ function SpeakingFlow({ options, learningCode, interfaceName, characters, nav, o
     setLines([])
     setSeconds(0)
     liveSince.current = null
+    clientSessionId.current = createClientSessionId()
     setLearnerSpoke(false)
     setYouTalking(false)
     setPartnerTalking(false)
@@ -288,6 +383,47 @@ function SpeakingFlow({ options, learningCode, interfaceName, characters, nav, o
     resetConversation()
     setScreen('language')
   }
+
+  useEffect(() => {
+    if (phase !== 'stage' || screen !== 'talk' || !active) return
+    return registerActiveSessionGuard(() => ({
+      title: t('native.leave.title'),
+      message: t('native.leave.speaking'),
+      confirmLabel: t('native.leave.confirm'),
+      cancelLabel: t('native.leave.stay'),
+      onConfirmLeave: () => {
+        session.current?.stop()
+        session.current = null
+        resetConversation()
+        setScreen(quest ? 'start' : 'language')
+      },
+    }))
+  }, [phase, screen, active, quest, t])
+
+  useEffect(() => {
+    if (phase === 'summary') {
+      return registerBackInterceptor(() => {
+        resetConversation()
+        setScreen(quest ? 'start' : 'language')
+        return true
+      })
+    }
+    if (screen === 'talk' && !active) {
+      return registerBackInterceptor(() => {
+        resetConversation()
+        setScreen('start')
+        return true
+      })
+    }
+    if (screen === 'start' && !quest) {
+      return registerBackInterceptor(() => {
+        resetConversation()
+        setScreen('language')
+        return true
+      })
+    }
+    return undefined
+  }, [phase, screen, active, quest])
 
   // Conversation progress comes from real events: tutor audio playing, microphone hearing speech, session ended.
   const step: Step = status === 'ended' ? 4 : !live ? 0 : youTalking ? 2 : partnerTalking ? (learnerSpoke ? 3 : 1) : 2
@@ -331,6 +467,7 @@ function SpeakingFlow({ options, learningCode, interfaceName, characters, nav, o
   if (phase === 'summary' && language) {
     return (
       <SpeakSummary
+        clientSessionId={clientSessionId.current}
         language={language} level={choice.level} scenarioId={scenario.id} seconds={seconds + (liveSince.current ? (Date.now() - liveSince.current) / 1000 : 0)}
         turns={toTurns(lines)} onAgain={() => void begin()} onChange={() => { resetConversation(); setScreen('language') }}
         character={character} quest={quest ?? null} onNext={onNext}
@@ -356,9 +493,17 @@ function SpeakingFlow({ options, learningCode, interfaceName, characters, nav, o
 
   const errorNotice = error && (
     <div className="notice notice-error" role="alert">
-      {error}
-      {errorKind === 'mic-denied' && <p className="small">{t('speak.err.mic.help')}</p>}
-      {errorKind === 'connection-lost' && <p className="small">{t('speak.err.lost.help')}</p>}
+      <div>
+        <p>{error}</p>
+        {errorKind === 'mic-denied' && <p className="small">{t('speak.err.mic.help')}</p>}
+        {errorKind === 'mic-permanent' && <p className="small">{t('speak.err.mic.permanent')}</p>}
+        {errorKind === 'connection-lost' && <p className="small">{t('speak.err.lost.help')}</p>}
+      </div>
+      {(errorKind === 'mic-permanent' || (errorKind === 'mic-denied' && isNativePlatform())) && (
+        <button type="button" className="btn btn-sm btn-soft" onClick={() => void openAppSettings()}>
+          {t('speak.err.mic.openSettings')}
+        </button>
+      )}
     </div>
   )
 

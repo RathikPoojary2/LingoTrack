@@ -14,6 +14,15 @@ export interface UserProfile {
   last_active_at: string
 }
 
+export interface NativeAuthResponse {
+  access_token: string
+  token_type: 'bearer'
+  expires_in: number
+  refresh_token?: string
+  refresh_expires_in?: number
+  user: UserProfile
+}
+
 export interface LanguageBrief {
   code: string
   name: string
@@ -490,6 +499,54 @@ export interface ReviewAgentEvent {
 export interface SpeakingNextActivity {
   kind: 'quest' | 'retry-quest' | 'free' | 'practice'
   quest_id: string | null
+}
+
+export type SpeakingJournalStatus = 'pending' | 'processing' | 'completed' | 'failed'
+
+export interface SpeakingJournalAgentStates {
+  planned: ReviewAgentName[]
+  state: Partial<Record<ReviewAgentName, 'working' | 'done' | 'skipped' | 'failed'>>
+  parts: Record<string, unknown>
+  next_activity: SpeakingNextActivity | null
+}
+
+export interface SpeakingJournalCreateRequest {
+  client_session_id: string
+  language: string
+  level: Level
+  scenario: string
+  duration_seconds: number
+  turns: SpeakingTurn[]
+  character?: string
+  quest?: string
+  finished_at?: string
+}
+
+export interface SpeakingJournalEntry {
+  id: string
+  client_session_id: string
+  language_code: string
+  language_name: string
+  level: Level
+  scenario: string
+  mode: 'free' | 'quest'
+  character_id: string | null
+  quest_id: string | null
+  duration_seconds: number
+  learner_turns: number
+  turns: SpeakingTurn[]
+  status: SpeakingJournalStatus
+  agent_states: SpeakingJournalAgentStates | null
+  feedback: SpeakingFeedback | null
+  error_message: string | null
+  finished_at: string
+  created_at: string
+  updated_at: string
+}
+
+export interface SpeakingJournalListOut {
+  items: SpeakingJournalEntry[]
+  total: number
 }
 
 export interface SpeakingFeedback {

@@ -16,9 +16,9 @@ from sqlalchemy.orm import Session
 
 from app.models.achievement import UserAchievement
 from app.models.progress import ChallengeAttempt, QuestionAnswer, UnitProgress
-from app.models.user import ROLE_ADMIN, User
+from app.models.user import ROLE_ADMIN, STATUS_DISABLED, User
 from app.schemas.admin import AdminUserDetail, AdminUserItem, AdminUserPage, CourseProgressBrief
-from app.services import dashboard, mastery
+from app.services import auth_sessions, dashboard, mastery
 from app.services import progress as progress_service
 
 
@@ -99,5 +99,7 @@ def set_status(db: Session, admin: User, user_id: uuid.UUID, new_status: str) ->
         raise HTTPException(404, "User not found")
     if user.status != new_status:
         user.status = new_status
+        if new_status == STATUS_DISABLED:
+            auth_sessions.revoke_all_user_sessions(db, user.id, reason="user_disabled")
         db.commit()
     return get_user(db, user_id)

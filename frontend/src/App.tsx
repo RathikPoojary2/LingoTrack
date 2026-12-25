@@ -1,14 +1,18 @@
-import { lazy, Suspense, useCallback, useMemo, useState, type ReactNode } from 'react'
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
+import { StatusBar, Style } from '@capacitor/status-bar'
 import { ApiError } from './api/client'
 import { settings } from './api/endpoints'
 import { AuthProvider, useAuth } from './auth/auth'
 import { RequireAdmin, RequireAuth, RequireLearner, RequireOnboarded, Splash } from './auth/guards'
+import { isNativePlatform } from './config'
 import { I18nProvider } from './i18n/i18n'
 import { readVisitorLanguage, saveVisitorLanguage, VisitorLangContext } from './i18n/visitor'
+import { NativeController } from './platform/NativeController'
+import { hasCompletedColdSplash, NativeColdLaunchGate } from './platform/StartupSplash'
 import { SoundProvider } from './sound/sound'
-import { ToastProvider } from './ui/primitives'
+import { ErrorState, ToastProvider } from './ui/primitives'
 import { CloudShader } from './ui/CloudShader'
 import { LumoAssistant } from './features/assistant/LumoAssistant'
 import AppLayout from './features/app/AppLayout'
@@ -52,8 +56,9 @@ export function makeQueryClient() {
       queries: {
         staleTime: 15_000,
         refetchOnWindowFocus: false,
-        // Do not hammer the API on client errors; retry transient failures once or twice.
+        // Do not hammer the API on client errors; retry transient failures & Render cold starts twice with short backoff.
         retry: (count, error) => !(error instanceof ApiError && error.status >= 400 && error.status < 500) && count < 2,
+        retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 4000),
       },
     },
   })
@@ -98,11 +103,36 @@ function PlayerShell() {
   )
 }
 
+function NativeEntryRedirect() {
+  const { state, user, isAdmin, refresh } = useAuth()
+  if (state.status === 'loading') {
+    if (!hasCompletedColdSplash()) return null
+    return <Splash />
+  }
+  if (state.status === 'error') {
+    return (
+      <div className="container">
+        <ErrorState error={state.error} onRetry={() => void refresh()} />
+      </div>
+    )
+  }
+  if (state.status === 'authenticated') {
+    if (isAdmin) return <Navigate to="/admin" replace />
+    if (user && !user.onboarding_completed) return <Navigate to="/onboarding" replace />
+    return <Navigate to="/app" replace />
+  }
+  return <Navigate to="/login" replace />
+}
+
+function HomeRoute() {
+  return isNativePlatform() ? <NativeEntryRedirect /> : <LandingPage />
+}
+
 export function AppRoutes() {
   return (
     <Suspense fallback={<Splash />}>
       <Routes>
-        <Route path="/" element={<LandingPage />} />
+        <Route path="/" element={<HomeRoute />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
         <Route path="/terms-of-service" element={<TermsOfServicePage />} />
@@ -149,8 +179,21 @@ export function AppRoutes() {
   )
 }
 
+function NativeSystemBarSync({ native }: { native: boolean }) {
+  const { pathname } = useLocation()
+  const darkHeader = pathname === '/admin' || pathname.startsWith('/admin/')
+  useEffect(() => {
+    if (!native) return
+    void StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {})
+    void StatusBar.setStyle({ style: darkHeader ? Style.Dark : Style.Light }).catch(() => {})
+    void StatusBar.setBackgroundColor({ color: darkHeader ? '#151a52' : '#8FD2F6' }).catch(() => {})
+  }, [native, darkHeader])
+  return null
+}
+
 export default function App({ client }: { client?: QueryClient }) {
   const qc = client ?? makeQueryClient()
+  const native = isNativePlatform()
   return (
     <QueryClientProvider client={qc}>
       <AuthProvider>
@@ -161,6 +204,9 @@ export default function App({ client }: { client?: QueryClient }) {
                 <CloudShader maxPixelRatio={1} />
               </div>
               <BrowserRouter>
+                <NativeSystemBarSync native={native} />
+                <NativeColdLaunchGate enabled={native} />
+                <NativeController enabled={native} />
                 <AppRoutes />
               </BrowserRouter>
             </ToastProvider>

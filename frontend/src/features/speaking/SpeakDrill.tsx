@@ -1,12 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { ArrowRight, Mic, RotateCcw, Square, Volume2 } from 'lucide-react'
+import { isNativePlatform } from '../../config'
 import { useI18n } from '../../i18n/i18n'
+import { ensureMicrophonePermission, openAppSettings } from '../../platform/audioPermissions'
+import { subscribeAppVisibility } from '../../platform/nativeLifecycle'
 import { Mascot, type MascotMood } from '../../ui/Mascot'
 import { Waveform } from '../../ui/Waveform'
 import { useReducedMotion } from '../../ui/primitives'
 import { evaluatePhrase, type Evaluation } from './phrase'
-import { createRecognizer, recognitionSupported, speakAloud, stopSpeaking, ttsSupported, type RecognitionIssue, type Recognizer } from './speech'
+import {
+  createNativeRecognizer,
+  createRecognizer,
+  isNativeSpeechAvailable,
+  recognitionSupported,
+  speakAloud,
+  stopSpeaking,
+  ttsSupported,
+  type RecognitionIssue,
+  type Recognizer,
+} from './speech'
 
 export interface DrillPhrase {
   text: string
@@ -37,9 +50,8 @@ const LISTEN_TIMEOUT_MS = 9000
 
 /**
  * "Say it" drill. The tutor (Lumo) says a phrase with the device voice, the learner presses Speak (the microphone starts only
- * then), a waveform shows while listening, and the browser's speech recognition reports what it actually heard. We compare
- * that text with the phrase for feedback. It is practice only: no XP, no progress, no score is stored or invented, because the
- * backend has no speaking-score endpoint. Where recognition does not exist, the learner gets an honest self-check instead.
+ * then), a waveform shows while listening, and the browser's (or native Android's) speech recognition reports what it actually
+ * heard. We compare that text with the phrase for feedback. Where recognition does not exist, the learner gets an honest self-check.
  */
 export function SpeakDrill({
   phrases,
@@ -59,22 +71,26 @@ export function SpeakDrill({
   const [tutorTalking, setTutorTalking] = useState(false)
   const [heard, setHeard] = useState('')
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null)
-  const [issue, setIssue] = useState<RecognitionIssue | 'unsupported' | null>(null)
+  const [issue, setIssue] = useState<RecognitionIssue | 'unsupported' | 'permanent' | null>(null)
   const [selfChecked, setSelfChecked] = useState(false)
   const [stream, setStream] = useState<MediaStream | null>(null)
+  const [nativeSpeechOk, setNativeSpeechOk] = useState<boolean | null>(null)
   const rec = useRef<Recognizer | null>(null)
   const heardRef = useRef('')
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const finished = useRef(false)
 
+  const usingRealDeps = deps === realDeps
+  const native = isNativePlatform() && usingRealDeps
   const phrase = phrases[index]
   const last = index === phrases.length - 1
-  const canRecognise = deps.recognitionSupported()
+  const canRecognise = native ? nativeSpeechOk === true : deps.recognitionSupported()
 
   const releaseMic = useCallback((s: MediaStream | null) => s?.getTracks().forEach((track) => track.stop()), [])
 
   const cleanup = useCallback(() => {
     if (timer.current) clearTimeout(timer.current)
+    timer.current = null
     rec.current?.abort()
     rec.current = null
     stopSpeaking()
@@ -85,6 +101,39 @@ export function SpeakDrill({
   }, [releaseMic])
 
   useEffect(() => cleanup, [cleanup])
+
+  useEffect(() => {
+    if (!native) return
+    let active = true
+    void isNativeSpeechAvailable().then((ok) => {
+      if (active) setNativeSpeechOk(ok)
+    })
+    return () => {
+      active = false
+    }
+  }, [native])
+
+  useEffect(() => {
+    const onHidden = () => {
+      if (document.hidden && (phase === 'starting' || phase === 'listening')) {
+        cleanup()
+        setPhase('ready')
+      }
+    }
+    document.addEventListener('visibilitychange', onHidden)
+    const unsubscribe = isNativePlatform()
+      ? subscribeAppVisibility((isActive) => {
+          if (!isActive && (phase === 'starting' || phase === 'listening')) {
+            cleanup()
+            setPhase('ready')
+          }
+        })
+      : null
+    return () => {
+      document.removeEventListener('visibilitychange', onHidden)
+      unsubscribe?.()
+    }
+  }, [cleanup, phase])
 
   const tutor = useCallback(() => {
     if (!phrase) return
@@ -126,7 +175,12 @@ export function SpeakDrill({
   )
 
   const speak = async () => {
-    if (!canRecognise) {
+    let recognizedSupported = canRecognise
+    if (native && nativeSpeechOk === null) {
+      recognizedSupported = await isNativeSpeechAvailable()
+      setNativeSpeechOk(recognizedSupported)
+    }
+    if (!recognizedSupported) {
       setIssue('unsupported')
       return
     }
@@ -134,20 +188,38 @@ export function SpeakDrill({
     setTutorTalking(false)
     setIssue(null)
     setPhase('starting')
-    let mic: MediaStream | null = null
-    try {
-      mic = await deps.getMic() // permission is asked here, only after the learner pressed Speak
-    } catch (err) {
-      const name = (err as { name?: string })?.name
-      setIssue(name === 'NotFoundError' || name === 'OverconstrainedError' ? 'missing' : 'denied')
-      setPhase('ready')
-      return
+
+    if (native) {
+      const perm = await ensureMicrophonePermission()
+      if (perm === 'permanently-denied') {
+        setIssue('permanent')
+        setPhase('ready')
+        return
+      }
+      if (perm !== 'granted') {
+        setIssue('denied')
+        setPhase('ready')
+        return
+      }
     }
-    setStream(mic)
+
+    let mic: MediaStream | null = null
+    if (!native) {
+      try {
+        mic = await deps.getMic() // permission is asked here on web, only after the learner pressed Speak
+      } catch (err) {
+        const name = (err as { name?: string })?.name
+        setIssue(name === 'NotFoundError' || name === 'OverconstrainedError' ? 'missing' : 'denied')
+        setPhase('ready')
+        return
+      }
+      setStream(mic)
+    }
+
     heardRef.current = ''
     finished.current = false
-    const r = deps.createRecognizer(lang, {
-      onResult: (text, final) => {
+    const handlers = {
+      onResult: (text: string, final: boolean) => {
         heardRef.current = text
         setHeard(text)
         if (final) finish(text)
@@ -155,7 +227,7 @@ export function SpeakDrill({
       onEnd: () => {
         if (!finished.current) finish(heardRef.current)
       },
-      onError: (kind) => {
+      onError: (kind: RecognitionIssue) => {
         if (finished.current) return
         if (kind === 'silence') return finish('')
         finished.current = true
@@ -165,7 +237,9 @@ export function SpeakDrill({
         setIssue(kind)
         setPhase('ready')
       },
-    })
+    }
+
+    const r = native ? createNativeRecognizer(lang, handlers) : deps.createRecognizer(lang, handlers)
     if (!r) {
       releaseMic(mic)
       setStream(null)
@@ -203,6 +277,7 @@ export function SpeakDrill({
     evaluation?.verdict === 'match' ? t('drill.great') : evaluation?.verdict === 'close' ? t('drill.close') : evaluation?.verdict === 'different' ? t('drill.again') : ''
   const issueText: Record<string, string> = {
     denied: t('drill.micDenied'),
+    permanent: t('speak.err.mic.permanent'),
     missing: t('drill.micMissing'),
     network: t('drill.network'),
     interrupted: t('drill.interrupted'),
@@ -236,7 +311,16 @@ export function SpeakDrill({
           {phase === 'ready' && !deps.ttsSupported() && t('drill.noTts')}
         </p>
 
-        {issue && <div className="notice notice-warn" role="alert">{issueText[issue]}</div>}
+        {issue && (
+          <div className="notice notice-warn" role="alert">
+            <span>{issueText[issue]}</span>
+            {issue === 'permanent' && isNativePlatform() && (
+              <button type="button" className="btn btn-sm btn-soft" onClick={() => void openAppSettings()}>
+                {t('speak.err.mic.openSettings')}
+              </button>
+            )}
+          </div>
+        )}
 
         {phase === 'result' && evaluation && evaluation.verdict !== 'silence' && (
           <div className={`drill-result is-${evaluation.verdict}`} role="status">

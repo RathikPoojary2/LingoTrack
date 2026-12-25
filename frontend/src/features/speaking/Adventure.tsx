@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect, useId, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Check, Compass, Flame, Info, Map as MapIcon, MessagesSquare, Mic, ScrollText, Sparkles, Swords, Users, X } from 'lucide-react'
 import type { SpeakingAdventure, SpeakingCharacter, SpeakingLocation, SpeakingQuest } from '../../api/types'
 import { useI18n } from '../../i18n/i18n'
+import { registerBackOverlay } from '../../platform/nativeLifecycle'
 import { useReducedMotion } from '../../ui/primitives'
 import { Guard } from '../../ui/three/Showcase3D'
 import { useRenderer } from '../../ui/three/graphics'
@@ -22,11 +23,18 @@ const AREA_ICONS = { map: Compass, free: MessagesSquare, quests: Swords, journal
 /** The five speaking areas inside the existing Speaking route (no separate shell): a floating glass navigation, the current area glowing. */
 export function AreaNav({ area, onSelect }: { area: Area; onSelect: (a: Area) => void }) {
   const { t } = useI18n()
+  const navRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const active = navRef.current?.querySelector<HTMLElement>('.sp-area.is-current')
+    if (active && typeof active.scrollIntoView === 'function') {
+      active.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'nearest' })
+    }
+  }, [area])
   const labels: Record<Area, string> = {
     map: t('speak.area.map'), free: t('speak.area.free'), quests: t('speak.area.quests'), journal: t('speak.area.journal'), characters: t('speak.area.characters'),
   }
   return (
-    <nav className="sp-areas sk-glass" aria-label={t('speak.area.label')}>
+    <nav ref={navRef} className="sp-areas sk-glass" aria-label={t('speak.area.label')}>
       {AREAS.map((a) => {
         const Icon = AREA_ICONS[a]
         return (
@@ -295,8 +303,12 @@ export function CharacterCollection({ characters, onTalk }: { characters: Speaki
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpenId(null) }
     document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [])
+    const unregisterOverlay = openId ? registerBackOverlay(() => setOpenId(null)) : null
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      unregisterOverlay?.()
+    }
+  }, [openId])
   return (
     <section className="ad-cast" aria-labelledby="cast-h">
       <header className="sk-head">

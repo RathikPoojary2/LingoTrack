@@ -1,16 +1,29 @@
 import { useCallback } from 'react'
+import { Capacitor } from '@capacitor/core'
 import type { AnswerPayload, QuestionOut } from '../../api/types'
+import { resolveBackendAssetUrl } from '../../config'
 
 export const BLANK = '___'
+
+const BUNDLED_PUBLIC_PREFIXES = ['/assets/', '/speaking/', '/email/', '/favicon.']
 
 export function blankCount(prompt: string): number {
   return prompt.split(BLANK).length - 1
 }
 
-/** Media references are opaque strings. Only absolute URLs and root-relative paths can be loaded by the browser. */
+/**
+ * Media references are opaque strings. Bundled frontend assets stay local on Capacitor Android,
+ * while root-relative backend media paths resolve against the configured backend origin.
+ */
 export function mediaUrl(ref: string | null | undefined): string | null {
   if (!ref) return null
-  return /^(https?:)?\/\//.test(ref) || ref.startsWith('/') ? ref : null
+  if (/^(https?:)?\/\//i.test(ref)) return ref
+  if (!ref.startsWith('/')) return null
+  if (Capacitor.isNativePlatform()) {
+    if (BUNDLED_PUBLIC_PREFIXES.some((prefix) => ref.startsWith(prefix))) return ref
+    return resolveBackendAssetUrl(ref, { native: true })
+  }
+  return ref
 }
 
 /** True once the learner has given a complete answer that can be submitted (the server still does the marking). */

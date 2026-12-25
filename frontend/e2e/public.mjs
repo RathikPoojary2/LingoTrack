@@ -29,7 +29,7 @@ for (const [w, h, label] of [[375, 812, 'mobile'], [768, 1024, 'tablet'], [1280,
   page.on('console', (m) => { if (m.type() === 'error' && !/401/.test(m.text())) errors.push(m.text()) }) // the 401 is the expected signed-out /auth/me probe
   page.on('pageerror', (e) => errors.push(String(e)))
   await page.goto(BASE + '/', { waitUntil: 'networkidle' })
-  await page.waitForSelector('text=Your language adventure begins here.')
+  await page.waitForSelector('text=One world. Many languages. Endless adventures.')
   check(`landing ${label}: headline + Start Your Adventure`, await page.getByRole('link', { name: 'Start Your Adventure' }).first().isVisible())
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   check(`landing ${label}: no horizontal scroll`, overflow <= 0, `overflow=${overflow}`)
@@ -92,7 +92,7 @@ for (const [w, h, label] of [[375, 812, 'mobile'], [768, 1024, 'tablet'], [1280,
   // Hindi: the visitor can switch the interface language and the page really changes
   await page.goto(BASE + '/', { waitUntil: 'networkidle' })
   await page.getByRole('button', { name: 'हिन्दी' }).click()
-  await page.waitForSelector('text=आपकी भाषा की यात्रा')
+  await page.waitForSelector('text=एक दुनिया। अनेक भाषाएँ। अनगिनत सफ़र।')
   check('hindi: landing headline, nav and CTA are Hindi', await page.getByRole('link', { name: 'अपना सफ़र शुरू करें' }).first().isVisible() && (await page.evaluate(() => document.documentElement.lang)) === 'hi')
   await page.screenshot({ path: join(shots, 'landing-hindi.png') })
   await page.getByRole('button', { name: 'EN', exact: true }).click()
