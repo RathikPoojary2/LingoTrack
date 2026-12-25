@@ -101,7 +101,7 @@ def test_health_is_independent_of_the_database(client):
 
 
 def test_expected_head_matches_the_single_migration_head():
-    assert expected_heads() == ["0013"]
+    assert expected_heads() == ["0014"]
 
 
 # --- CORS -----------------------------------------------------------------------------------------------------------------------------

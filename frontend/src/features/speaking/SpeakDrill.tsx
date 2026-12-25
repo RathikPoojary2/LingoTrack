@@ -58,15 +58,19 @@ export function SpeakDrill({
   lang,
   onDone,
   deps = realDeps,
+  initialIndex = 0,
+  onIndexChange,
 }: {
   phrases: DrillPhrase[]
   lang: string
   onDone: () => void
   deps?: DrillDeps
+  initialIndex?: number
+  onIndexChange?: (index: number) => void
 }) {
   const { t } = useI18n()
   const reduce = useReducedMotion()
-  const [index, setIndex] = useState(0)
+  const [index, setIndex] = useState(() => Math.max(0, Math.min(initialIndex, Math.max(0, phrases.length - 1))))
   const [phase, setPhase] = useState<Phase>('ready')
   const [tutorTalking, setTutorTalking] = useState(false)
   const [heard, setHeard] = useState('')
@@ -79,6 +83,7 @@ export function SpeakDrill({
   const heardRef = useRef('')
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const finished = useRef(false)
+  const nextLock = useRef(false)
 
   const usingRealDeps = deps === realDeps
   const native = isNativePlatform() && usingRealDeps
@@ -143,6 +148,7 @@ export function SpeakDrill({
 
   // Each new phrase: reset the state and let the tutor say it (the lesson step itself was started by a click).
   useEffect(() => {
+    nextLock.current = false
     setPhase('ready')
     setHeard('')
     heardRef.current = ''
@@ -267,9 +273,15 @@ export function SpeakDrill({
   }
 
   const next = () => {
+    if (nextLock.current) return
+    nextLock.current = true
     cleanup()
     if (last) onDone()
-    else setIndex((i) => i + 1)
+    else {
+      const nextIdx = index + 1
+      setIndex(nextIdx)
+      onIndexChange?.(nextIdx)
+    }
   }
 
   const mood: MascotMood = tutorTalking ? 'speaking' : phase === 'listening' || phase === 'starting' ? 'listening' : phase === 'result' && evaluation ? (evaluation.verdict === 'match' ? 'correct' : evaluation.verdict === 'silence' ? 'thinking' : 'incorrect') : 'idle'

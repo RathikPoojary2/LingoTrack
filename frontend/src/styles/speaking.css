@@ -160,7 +160,7 @@
 .sp-transcript [lang] { unicode-bidi: plaintext; }
 
 /* suggested phrases (from the learner's own unit) */
-.sp-try ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+.sp-try ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 8px; }
 .sp-phrase {
   display: grid; grid-template-columns: auto 1fr; column-gap: 8px; text-align: left; width: 100%; min-height: 52px; padding: 6px 10px; border-radius: var(--r-md);
   border: 1px solid var(--edge-color); background: #fff; color: var(--ink); cursor: pointer;
@@ -318,7 +318,7 @@
 .ad-pill { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--edge-color); background: rgba(255, 255, 255, 0.85); color: var(--ink); font: 700 0.84rem var(--font-head); cursor: pointer; }
 .ad-pill.is-current { background: linear-gradient(135deg, #4a5d9a, #2a8fa8); color: #fff; border-color: transparent; }
 .ad-quest-land > h2 { margin: 6px 0 10px; font-size: 1.25rem; }
-.ad-quest-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.ad-quest-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
 .ad-quest { display: grid; gap: 8px; align-content: start; }
 .ad-quest-head { display: flex; align-items: center; gap: 10px; }
 .ad-quest-head h3 { margin: 0; font-size: 1.05rem; }
@@ -331,7 +331,7 @@
 .ad-quest-card p { margin: 0 0 4px; }
 
 /* characters */
-.ad-cast-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.ad-cast-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
 .ad-char { display: grid; gap: 6px; justify-items: center; text-align: center; }
 .ad-char h2 { margin: 0; font-size: 1.15rem; }
 .ad-char p { margin: 0; }

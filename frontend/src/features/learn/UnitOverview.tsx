@@ -3,21 +3,31 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, Play, RotateCcw } from 'lucide-react'
 import { learn } from '../../api/endpoints'
 import { ApiError } from '../../api/client'
+import { useOptionalAuthUser } from '../../auth/auth'
 import { useI18n } from '../../i18n/i18n'
 import { Mascot } from '../../ui/Mascot'
 import { ErrorState, LoadingBlock } from '../../ui/primitives'
 import { RegionScene, unitIcon, wordIcon } from '../../ui/scenes'
 import { SpeakButton } from '../exercises/SpeakButton'
+import { hasResumableLessonProgress, markLessonRestartPending, useSyncedLessonCheckpoint } from './lessonCheckpoint'
 import { useLearningLanguage } from '../shared/useLearningLanguage'
 import { useSectionScene } from '../shared/useSectionScene'
 
 export default function UnitOverview() {
   const { t } = useI18n()
   const { unitId = '' } = useParams()
+  const user = useOptionalAuthUser()
   const lang = useLearningLanguage()
   const unit = useQuery({ queryKey: ['unit', unitId], queryFn: () => learn.unit(unitId) })
   const progress = useQuery({ queryKey: ['progress'], queryFn: () => learn.progress() })
   const { kind } = useSectionScene(unit.data?.section_id)
+  const checkpoint = useSyncedLessonCheckpoint({
+    userId: user?.id,
+    languageCode: lang,
+    unitId: unit.data?.id,
+    sectionId: unit.data?.section_id,
+    enabled: Boolean(unit.data && user?.id),
+  })
 
   if (unit.isPending) return <LoadingBlock rows={4} />
   if (unit.isError) {
@@ -37,7 +47,11 @@ export default function UnitOverview() {
   const u = unit.data
   const Icon = unitIcon(u.slug)
   const item = progress.data?.courses.flatMap((c) => c.units).find((x) => x.unit_id === u.id)
-  const verb = u.status === 'completed' ? t('unit.replay') : u.status === 'in_progress' ? t('unit.continue') : t('unit.start')
+  const hasResume = hasResumableLessonProgress(checkpoint)
+  const stageLabel = hasResume && checkpoint ? t(`lesson.stage.${checkpoint.step}` as const) : null
+  const verb = stageLabel
+    ? t('unit.resume', { stage: stageLabel })
+    : u.status === 'completed' ? t('unit.replay') : u.status === 'in_progress' ? t('unit.continue') : t('unit.start')
 
   return (
     <div className="stack">
@@ -55,9 +69,21 @@ export default function UnitOverview() {
             {u.goal && <p className="lead">{u.goal}</p>}
             {u.intro && <p className="muted">{u.intro}</p>}
             <div className="row">
-              <Link className="btn btn-go btn-lg" to={`/app/learn/unit/${u.id}/lesson`}>
-                {u.status === 'completed' ? <RotateCcw size={20} aria-hidden /> : <Play size={20} aria-hidden />} {verb}
+              <Link
+                className="btn btn-go btn-lg"
+                to={!hasResume && u.status === 'completed' ? `/app/learn/unit/${u.id}/lesson?restart=1` : `/app/learn/unit/${u.id}/lesson`}
+              >
+                {u.status === 'completed' && !hasResume ? <RotateCcw size={20} aria-hidden /> : <Play size={20} aria-hidden />} {verb}
               </Link>
+              {hasResume && (
+                <Link
+                  className="btn btn-soft"
+                  to={`/app/learn/unit/${u.id}/lesson?restart=1`}
+                  onClick={() => markLessonRestartPending({ userId: user?.id, languageCode: lang, unitId: u.id, sectionId: u.section_id, serverVersion: checkpoint?.serverVersion })}
+                >
+                  <RotateCcw size={18} aria-hidden /> {t('unit.restart')}
+                </Link>
+              )}
               {item?.last_score && <span className="chip chip-gold">{t('unit.lastChallenge', { correct: item.last_score.correct, total: item.last_score.total, percent: item.last_score.percent })}</span>}
               {item && item.attempts_count > 0 && <span className="chip">{t('unit.attempts', { n: item.attempts_count })}</span>}
             </div>

@@ -236,6 +236,89 @@ export interface ProgressOut {
   courses: CourseProgress[]
 }
 
+export type CheckpointStage = 'intro' | 'vocab' | 'speak' | 'sentences' | 'practice' | 'challenge'
+
+export interface CheckpointPracticeSummary {
+  total: number
+  correct: number
+  xp: number
+}
+
+export interface CheckpointPracticeIn {
+  index: number
+  xp: number
+  correct_ids: string[]
+  eliminated_by_question: Record<string, string[]>
+  last_submission_id: string | null
+}
+
+export interface CheckpointChallengeIn {
+  started: boolean
+  index: number
+  answers: Record<string, AnswerPayload>
+}
+
+export interface LessonCheckpointPayload {
+  step: CheckpointStage
+  vocab_index: number
+  speak_started: boolean
+  speak_index: number
+  practice: CheckpointPracticeIn | null
+  practice_summary: CheckpointPracticeSummary | null
+  challenge: CheckpointChallengeIn | null
+}
+
+export interface CheckpointSaveRequest {
+  base_version: number
+  checkpoint: LessonCheckpointPayload
+}
+
+export interface CheckpointPracticeFeedbackOut {
+  question_id: string
+  submission_id: string
+  answer: AnswerPayload
+  result: AnswerResult
+}
+
+export interface CheckpointPracticeOut {
+  index: number
+  xp: number
+  correct_ids: string[]
+  eliminated_by_question: Record<string, string[]>
+  feedback: CheckpointPracticeFeedbackOut | null
+}
+
+export interface CheckpointChallengeOut {
+  started: boolean
+  index: number
+  answers: Record<string, AnswerPayload>
+}
+
+export interface LessonCheckpointOut {
+  step: CheckpointStage
+  vocab_index: number
+  speak_started: boolean
+  speak_index: number
+  practice: CheckpointPracticeOut | null
+  practice_summary: CheckpointPracticeSummary | null
+  challenge: CheckpointChallengeOut | null
+}
+
+export interface CheckpointStateOut {
+  unit_id: string
+  course_id: string
+  language_code: string
+  version: number
+  updated_at: string | null
+  passed: boolean
+  checkpoint: LessonCheckpointOut | null
+}
+
+export interface CheckpointSyncOut extends CheckpointStateOut {
+  applied: boolean
+  conflict: boolean
+}
+
 export type MasteryStatus = 'mastered' | 'learning' | 'needs_review'
 
 export interface VocabularyHistoryItem {

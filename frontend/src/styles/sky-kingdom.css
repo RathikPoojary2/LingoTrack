@@ -75,7 +75,7 @@
 .sk-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .sk-panel h2 { margin: 0; font-size: 1.25rem; }
 .sk-panel p { margin: 0; }
-.sk-panel-quests { list-style: none; margin: 2px 0; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.sk-panel-quests { list-style: none; margin: 2px 0; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
 .sk-panel-quests li { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(255, 255, 255, 0.7); }
 .sk-pq-text { display: grid; flex: 1; min-width: 0; }
 .sk-pq-text strong { font: 600 0.9rem var(--font-head); }
@@ -177,11 +177,10 @@
 }
 @media (max-width: 720px) {
   .sp-areas.sk-glass {
-    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity;
-    scrollbar-width: none; border-radius: 999px; width: 100%; padding: 5px;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+    overflow: visible; border-radius: 20px; width: 100%; padding: 6px;
   }
-  .sp-areas.sk-glass::-webkit-scrollbar { display: none; }
-  .sp-areas .sp-area { flex: 0 0 auto; scroll-snap-align: start; white-space: nowrap; min-height: 44px; padding: 0 14px; }
+  .sp-areas .sp-area { flex: 1 1 auto; justify-content: center; white-space: nowrap; min-height: 40px; padding: 6px 12px; font-size: 0.8rem; }
 }
 @media (max-width: 640px) {
   .sk-mission { grid-template-columns: minmax(0, 1fr); }

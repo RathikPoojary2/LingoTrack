@@ -4,9 +4,11 @@ import { motion } from 'motion/react'
 import { Flame, Lock, Play, RefreshCcw, Star, Target, Trophy, Zap } from 'lucide-react'
 import { dashboard } from '../../api/endpoints'
 import type { DashboardOut } from '../../api/types'
+import { useOptionalAuthUser } from '../../auth/auth'
 import { useI18n } from '../../i18n/i18n'
 import { Mascot } from '../../ui/Mascot'
 import { AnimatedNumber, EmptyState, ProgressBar, QueryView } from '../../ui/primitives'
+import { hasResumableLessonProgress, useSyncedLessonCheckpoint } from '../learn/lessonCheckpoint'
 import { AchievementIcon } from './AchievementIcon'
 import { WorldMap } from './WorldMap'
 import { LanguageTag } from '../../ui/flags'
@@ -18,22 +20,38 @@ export default function Dashboard() {
 
 function DashboardView({ d }: { d: DashboardOut }) {
   const { t } = useI18n()
+  const user = useOptionalAuthUser()
   const { stats } = d
   const goalPct = stats.daily_goal.target_xp ? (stats.daily_goal.earned_today_xp / stats.daily_goal.target_xp) * 100 : 0
   const first = d.welcome.name.split(' ')[0]
   const streakLine = stats.streak.active_today ? t('dash.streak.safe') : stats.streak.current > 0 ? t('dash.streak.keep') : t('dash.streak.start')
+  const resumeCp = useSyncedLessonCheckpoint({
+    userId: user?.id,
+    languageCode: d.welcome.learning_language.code,
+    unitId: d.continue_learning?.unit_id,
+    enabled: Boolean(user?.id && d.continue_learning?.unit_id),
+  })
+  const canResumeLesson = hasResumableLessonProgress(resumeCp)
+  const resumeStageLabel = canResumeLesson && resumeCp ? t(`lesson.stage.${resumeCp.step}` as const) : null
 
   return (
-    <div className="stack">
-      <motion.section className="panel hero-panel" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+    <div className="stack dash-root">
+      <motion.section className="panel hero-panel dash-hero" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <div className="hero-panel-body">
           <Mascot mood={stats.daily_goal.met ? 'celebrate' : 'idle'} size={128} float />
-          <div>
+          <div className="hero-panel-copy">
             <p className="eyebrow"><LanguageTag code={d.welcome.learning_language.code} name={d.welcome.learning_language.name} /> - {d.welcome.level}</p>
             <h1>{t('dash.hello', { name: first })}</h1>
-            <p className="lead">{stats.daily_goal.met ? t('dash.goalMet') : t('dash.goalOpen')}</p>
+            <p className="lead">
+              {resumeStageLabel
+                ? t('dash.resumeAt', { stage: resumeStageLabel })
+                : stats.daily_goal.met ? t('dash.goalMet') : t('dash.goalOpen')}
+            </p>
             {d.continue_learning ? (
-              <Link className="btn btn-go btn-lg" to={`/app/learn/unit/${d.continue_learning.unit_id}`}>
+              <Link
+                className="btn btn-go btn-lg"
+                to={canResumeLesson ? `/app/learn/unit/${d.continue_learning.unit_id}/lesson` : `/app/learn/unit/${d.continue_learning.unit_id}`}
+              >
                 <Play size={20} aria-hidden /> {t('action.continue_learning')}
               </Link>
             ) : (
@@ -43,29 +61,31 @@ function DashboardView({ d }: { d: DashboardOut }) {
         </div>
       </motion.section>
 
-      <WorldMap dashboard={d} />
+      <div className="dash-world">
+        <WorldMap dashboard={d} />
+      </div>
 
-      <section className="grid-3" aria-label={t('dash.stats')}>
+      <section className="grid-3 dash-stats" aria-label={t('dash.stats')}>
         <article className="card stat">
           <Zap className="stat-icon gold" aria-hidden />
           <p className="stat-num"><AnimatedNumber value={stats.xp_total} /></p>
-          <p className="muted">{t('dash.xp')}</p>
+          <p className="muted stat-label">{t('dash.xp')}</p>
         </article>
         <article className="card stat">
           <Flame className="stat-icon coral" aria-hidden />
           <p className="stat-num"><AnimatedNumber value={stats.streak.current} /> <span className="stat-unit">{t('dash.dayUnit', { n: stats.streak.current })}</span></p>
-          <p className="muted">{t('dash.streak')} - {t('dash.best', { n: stats.streak.longest })}</p>
-          <p className="small">{streakLine}</p>
+          <p className="muted stat-label">{t('dash.streak')} <span className="stat-extra">- {t('dash.best', { n: stats.streak.longest })}</span></p>
+          <p className="small stat-sub">{streakLine}</p>
         </article>
         <article className="card stat">
           <Target className="stat-icon green" aria-hidden />
           <p className="stat-num"><AnimatedNumber value={stats.daily_goal.earned_today_xp} /> / {stats.daily_goal.target_xp} <span className="stat-unit">XP</span></p>
           <ProgressBar value={goalPct} label={t('dash.goal')} tone="gold" />
-          <p className="muted small">{stats.daily_goal.met ? t('dash.goal.met') : t('dash.goal.left', { n: Math.max(0, stats.daily_goal.target_xp - stats.daily_goal.earned_today_xp) })}</p>
+          <p className="muted small stat-sub">{stats.daily_goal.met ? t('dash.goal.met') : t('dash.goal.left', { n: Math.max(0, stats.daily_goal.target_xp - stats.daily_goal.earned_today_xp) })}</p>
         </article>
       </section>
 
-      <div className="grid-2">
+      <div className="grid-2 dash-lower">
         <section className="panel" aria-labelledby="cl-h">
           <h2 id="cl-h">{t('dash.adventure')}</h2>
           {d.continue_learning ? (

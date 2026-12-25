@@ -5,6 +5,8 @@
   padding-left: max(var(--gutter), var(--safe-left));
   padding-right: max(var(--gutter), var(--safe-right));
 }
+.container .container { padding-left: 0; padding-right: 0; }
+.app-fallback { padding-top: calc(20px + var(--safe-top)); padding-bottom: calc(24px + var(--safe-bottom)); }
 .stack { display: grid; gap: 18px; min-width: 0; }
 .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .row.between, .between { justify-content: space-between; }
@@ -143,7 +145,10 @@
 .spinner { width: 28px; height: 28px; border-radius: 50%; border: 4px solid var(--night-600); border-top-color: var(--violet-500); animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.splash { min-height: 100vh; min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 8px; color: var(--muted); }
+.splash {
+  min-height: 100vh; min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 8px; color: var(--muted);
+  padding: calc(20px + var(--safe-top)) max(16px, var(--safe-right)) calc(24px + var(--safe-bottom)) max(16px, var(--safe-left));
+}
 
 /* ---------- toast ---------- */
 .toast-region { position: fixed; z-index: var(--z-toast); bottom: calc(76px + var(--safe-bottom)); left: 0; right: 0; display: grid; justify-items: center; gap: 8px; pointer-events: none; padding: 0 max(16px, var(--safe-left)) 0 max(16px, var(--safe-right)); }
@@ -167,3 +172,8 @@ table.table { width: 100%; border-collapse: collapse; min-width: 640px; }
 .table tr:last-child td { border-bottom: 0; }
 
 @media (min-width: 768px) { :root { --gutter: 24px; } }
+@media (max-width: 639px) {
+  .stack { gap: 12px; }
+  .card, .panel { padding: 14px; border-radius: 18px; }
+  .btn-lg { min-height: 48px; padding: 10px 20px; font-size: 1.05rem; }
+}

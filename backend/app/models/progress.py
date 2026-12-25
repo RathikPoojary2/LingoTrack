@@ -22,6 +22,7 @@ class UnitProgress(Base):
     __table_args__ = (
         CheckConstraint("passed_at IS NULL OR completed_at IS NOT NULL", name="passed_requires_completed"),
         CheckConstraint("attempts_count >= 0", name="attempts_count_valid"),
+        CheckConstraint("checkpoint_version >= 0", name="checkpoint_version_valid"),
         CheckConstraint("(last_correct IS NULL) = (last_total IS NULL)", name="last_score_complete"),
         CheckConstraint(
             "last_correct IS NULL OR (last_total >= 1 AND last_correct >= 0 AND last_correct <= last_total)",
@@ -40,6 +41,9 @@ class UnitProgress(Base):
     last_correct: Mapped[int | None] = mapped_column(Integer)
     last_total: Mapped[int | None] = mapped_column(Integer)
     last_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    lesson_checkpoint: Mapped[dict | None] = mapped_column(JSONType)
+    checkpoint_version: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+    checkpoint_updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )

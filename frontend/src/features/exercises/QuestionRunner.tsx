@@ -11,6 +11,7 @@ import { useSound } from '../../sound/sound'
 import { Mascot, type MascotMood } from '../../ui/Mascot'
 import { SoundToggle } from '../../ui/SoundToggle'
 import { Confetti, ProgressBar, XpPop } from '../../ui/primitives'
+import { sanitizeRunnerCheckpoint, type RunnerCheckpoint } from '../learn/lessonCheckpoint'
 import { QuestionInput } from './QuestionInput'
 import { isAnswerReady } from './helpers'
 
@@ -40,6 +41,8 @@ interface Props {
   /** Shown above the question, for example "Practice - Vocabulary". */
   title: string
   finishLabel?: string
+  initialCheckpoint?: RunnerCheckpoint | null
+  onCheckpointChange?: (checkpoint: RunnerCheckpoint) => void
 }
 
 type Phase = 'answering' | 'checking' | 'feedback'
@@ -59,42 +62,72 @@ const ACTIVITY: Record<QuestionOut['type'], { kind: SceneKind; label: MessageKey
   matching: { kind: 'library', label: 'world.library' },
 }
 
-export function QuestionRunner({ questions, onFinish, onExit, title, finishLabel }: Props) {
+export function QuestionRunner({ questions, onFinish, onExit, title, finishLabel, initialCheckpoint, onCheckpointChange }: Props) {
   const { t } = useI18n()
   const { play } = useSound()
   const refresh = useRefreshLearningData()
-  const [index, setIndex] = useState(0)
-  const [answer, setAnswer] = useState<AnswerPayload | null>(null)
-  const [phase, setPhase] = useState<Phase>('answering')
-  const [result, setResult] = useState<AnswerResult | null>(null)
+  const restored = useMemo(() => sanitizeRunnerCheckpoint(initialCheckpoint, questions), [initialCheckpoint, questions])
+  const [index, setIndex] = useState(() => restored?.index ?? 0)
+  const [answer, setAnswer] = useState<AnswerPayload | null>(() => restored?.feedback?.answer ?? null)
+  const [phase, setPhase] = useState<Phase>(() => (restored?.feedback ? 'feedback' : 'answering'))
+  const [result, setResult] = useState<AnswerResult | null>(() => restored?.feedback?.result ?? null)
   const [error, setError] = useState<ApiError | null>(null)
-  const [xpEarned, setXpEarned] = useState(0)
+  const [xpEarned, setXpEarned] = useState(() => restored?.xp ?? 0)
   const [popKey, setPopKey] = useState(0)
   const [attempts, setAttempts] = useState(0)
+  const eliminatedByQ = useRef<Record<string, string[]>>(restored?.eliminatedByQuestion ? { ...restored.eliminatedByQuestion } : {})
   // Options the server has already judged wrong for the current single-choice question: ruled out on retry.
-  const [eliminated, setEliminated] = useState<ReadonlySet<string>>(new Set())
+  const [eliminated, setEliminated] = useState<ReadonlySet<string>>(() => {
+    const qid = questions[restored?.index ?? 0]?.id
+    return new Set(qid ? (restored?.eliminatedByQuestion[qid] ?? []) : [])
+  })
   const submissionId = useRef(newId())
   // Questions answered correctly at least once this session. A ref (not state updater work) so StrictMode's double
   // invocation of updaters can never miscount.
-  const correctIds = useRef<Set<string>>(new Set())
+  const correctIds = useRef<Set<string>>(new Set(restored?.correctIds ?? []))
+  const advancingFrom = useRef<number>(-1)
+  const lastResetIndex = useRef<number>(index)
 
   const question = questions[index]
   const last = index === questions.length - 1
   const ready = useMemo(() => isAnswerReady(question, answer), [question, answer])
 
+  const emitCheckpoint = (
+    nextIndex: number,
+    nextXp: number,
+    feedback: RunnerCheckpoint['feedback'] = null,
+  ) => {
+    onCheckpointChange?.({
+      index: nextIndex,
+      xp: nextXp,
+      correctIds: Array.from(correctIds.current),
+      eliminatedByQuestion: { ...eliminatedByQ.current },
+      feedback,
+    })
+  }
+
   useEffect(() => {
+    if (lastResetIndex.current === index) return
+    lastResetIndex.current = index
     // New question: fresh answer, fresh idempotency key.
+    advancingFrom.current = -1
     setAnswer(null)
     setPhase('answering')
     setResult(null)
     setError(null)
     setAttempts(0)
-    setEliminated(new Set())
+    const qid = questions[index]?.id
+    setEliminated(new Set(qid ? (eliminatedByQ.current[qid] ?? []) : []))
     submissionId.current = newId()
-  }, [index])
+  }, [index, questions])
+
+  const clearTextSelection = () => {
+    if (typeof window !== 'undefined') window.getSelection()?.removeAllRanges()
+  }
 
   const check = async () => {
-    if (!answer || phase === 'checking') return
+    if (!answer || phase !== 'answering') return
+    clearTextSelection()
     setPhase('checking')
     setError(null)
     try {
@@ -102,7 +135,8 @@ export function QuestionRunner({ questions, onFinish, onExit, title, finishLabel
       setResult(res)
       setPhase('feedback')
       if (res.result === 'correct') correctIds.current.add(question.id)
-      setXpEarned((x) => x + res.xp_awarded)
+      const nextXp = xpEarned + res.xp_awarded
+      setXpEarned(nextXp)
       if (res.result === 'correct') {
         play('correct')
         if (res.xp_awarded > 0) {
@@ -111,8 +145,14 @@ export function QuestionRunner({ questions, onFinish, onExit, title, finishLabel
         }
       } else {
         play('wrong')
-        if (answer.option_id) setEliminated((s) => new Set(s).add(answer.option_id as string))
+        if (answer.option_id) {
+          const nextSet = new Set(eliminated)
+          nextSet.add(answer.option_id)
+          eliminatedByQ.current[question.id] = Array.from(nextSet)
+          setEliminated(nextSet)
+        }
       }
+      emitCheckpoint(index, nextXp, { questionId: question.id, submissionId: submissionId.current, answer, result: res })
       refresh()
     } catch (err) {
       setError(err instanceof ApiError ? err : new ApiError(0, t('error.generic')))
@@ -121,16 +161,37 @@ export function QuestionRunner({ questions, onFinish, onExit, title, finishLabel
   }
 
   const tryAgain = () => {
+    if (phase !== 'feedback') return
+    clearTextSelection()
     setAnswer(null)
     setPhase('answering')
     setResult(null)
     setAttempts((n) => n + 1)
     submissionId.current = newId()
+    emitCheckpoint(index, xpEarned, null)
   }
 
   const next = () => {
-    if (last) onFinish({ total: questions.length, correct: correctIds.current.size, xp: xpEarned })
-    else setIndex((i) => i + 1)
+    if (phase !== 'feedback' || advancingFrom.current === index) return
+    advancingFrom.current = index
+    clearTextSelection()
+    if (last) {
+      onFinish({ total: questions.length, correct: correctIds.current.size, xp: xpEarned })
+      return
+    }
+    const nextIdx = index + 1
+    const nextQid = questions[nextIdx]?.id
+    lastResetIndex.current = nextIdx
+    advancingFrom.current = -1
+    setAnswer(null)
+    setPhase('answering')
+    setResult(null)
+    setError(null)
+    setAttempts(0)
+    setEliminated(new Set(nextQid ? (eliminatedByQ.current[nextQid] ?? []) : []))
+    submissionId.current = newId()
+    setIndex(nextIdx)
+    emitCheckpoint(nextIdx, xpEarned, null)
   }
 
   const correct = phase === 'feedback' && result?.result === 'correct'
@@ -182,29 +243,31 @@ export function QuestionRunner({ questions, onFinish, onExit, title, finishLabel
         </div>
       )}
 
-      <footer className={`runner-bar ${correct ? 'is-correct' : ''} ${wrong ? 'is-wrong' : ''}`} aria-live="polite">
+      <footer className={`runner-bar ${correct ? 'is-correct' : ''} ${wrong ? 'is-wrong' : ''}`} aria-live="polite" data-lumo-ignore>
         {phase === 'feedback' && result ? (
-          <div className="feedback">
+          <div key={`feedback-${index}-${attempts}`} className="feedback">
             <Mascot mood={correct ? 'correct' : 'incorrect'} size={72} />
             <div className="feedback-text">
-              <strong>{correct ? t('feedback.excellent') : t('feedback.almost')}</strong>
-              {result.explanation && <span>{result.explanation}</span>}
-              {correct && result.xp_awarded > 0 && <span className="chip chip-gold">+{result.xp_awarded} XP</span>}
+              <div className="feedback-head">
+                <strong>{correct ? t('feedback.excellent') : t('feedback.almost')}</strong>
+                {correct && result.xp_awarded > 0 && <span className="chip chip-gold">+{result.xp_awarded} XP</span>}
+              </div>
+              {result.explanation && <span className="feedback-explain">{result.explanation}</span>}
             </div>
             <XpPop amount={correct ? result.xp_awarded : 0} trigger={popKey} />
             <div className="feedback-actions">
               {wrong && (
-                <button type="button" className="btn btn-soft" onClick={tryAgain}>
+                <button key="try-again-btn" type="button" className="btn btn-soft" onClick={tryAgain}>
                   <RotateCcw size={18} aria-hidden /> {t('action.try_again')}
                 </button>
               )}
-              <button type="button" className={`btn ${correct ? 'btn-go' : 'btn-ghost'}`} onClick={next}>
+              <button key="continue-btn" type="button" className={`btn ${correct ? 'btn-go' : 'btn-ghost'}`} onClick={next}>
                 {last ? (finishLabel ?? t('action.complete')) : t('action.continue')} <ArrowRight size={18} aria-hidden />
               </button>
             </div>
           </div>
         ) : (
-          <button type="button" className="btn btn-go btn-lg btn-block runner-check" disabled={!ready || phase === 'checking'} onClick={() => void check()}>
+          <button key="check-btn" type="button" className="btn btn-go btn-lg btn-block runner-check" disabled={!ready || phase === 'checking'} onClick={() => void check()}>
             <Check size={22} aria-hidden /> {phase === 'checking' ? t('ex.checking') : t('action.check_answer')}
           </button>
         )}

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router-dom'
 import { RequireAdmin, RequireAuth, RequireLearner, RequireOnboarded } from '../auth/guards'
 import AppLayout from '../features/app/AppLayout'
@@ -73,7 +74,12 @@ describe('learner menu', () => {
     expect(within(side).getByRole('link', { name: /Languages/ })).toHaveAttribute('href', '/app/languages')
     expect(within(side).getByRole('link', { name: /Speaking/ })).toHaveAttribute('href', '/app/speaking')
     expect(within(tabbar).getByRole('link', { name: /Speaking/ })).toHaveAttribute('href', '/app/speaking')
-    expect(within(tabbar).getAllByRole('link')).toHaveLength(8)
+    expect(within(tabbar).getAllByRole('link')).toHaveLength(4)
+    await userEvent.click(within(tabbar).getByRole('button', { name: /More/ }))
+    expect(within(tabbar).getByRole('link', { name: /Revision/ })).toHaveAttribute('href', '/app/revision')
+    expect(within(tabbar).getByRole('link', { name: /Vocabulary/ })).toHaveAttribute('href', '/app/vocabulary')
+    expect(within(tabbar).getByRole('link', { name: /Languages/ })).toHaveAttribute('href', '/app/languages')
+    expect(within(tabbar).getByRole('link', { name: /Settings/ })).toHaveAttribute('href', '/app/settings')
     expect(within(side).queryByRole('link', { name: /Achievements/ })).not.toBeInTheDocument()
     expect(within(side).getByRole('link', { name: /Settings/ })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Admin/ })).not.toBeInTheDocument()

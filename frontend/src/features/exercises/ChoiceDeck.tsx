@@ -37,8 +37,10 @@ export function ChoiceDeck({ question, answer, onAnswer, disabled, eliminated, o
   const { t } = useI18n()
   const reduce = useReducedMotion()
   const layout = pickLayout(question)
+  const longest = Math.max(0, ...question.options.map((o) => o.text.length))
+  const longCards = (layout === 'cards' || layout === 'gallery') && longest > 20
   return (
-    <div className={`deck deck-${layout}`} role="radiogroup" aria-labelledby={promptId}>
+    <div className={`deck deck-${layout} ${longCards ? 'is-long' : ''}`} role="radiogroup" aria-labelledby={promptId}>
       {question.options.map((o, i) => {
         const selected = answer?.option_id === o.id
         const out = eliminated?.has(o.id) ?? false

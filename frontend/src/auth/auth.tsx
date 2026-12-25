@@ -224,3 +224,8 @@ export function useAuth(): AuthApi {
   if (!ctx) throw new Error('useAuth must be used inside AuthProvider')
   return ctx
 }
+
+/** Optional read-only user accessor for components also rendered in AuthProvider-free unit tests. */
+export function useOptionalAuthUser(): UserProfile | null {
+  return useContext(AuthContext)?.user ?? null
+}

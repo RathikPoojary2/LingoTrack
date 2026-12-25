@@ -118,7 +118,7 @@
 
 @media (max-width: 640px) {
   .lumo-panel {
-    right: 0; left: 0; bottom: 0; width: 100%; max-height: 86dvh; border-radius: 24px 24px 0 0;
+    right: 0; left: 0; bottom: 0; width: 100%; max-height: min(86dvh, calc(100dvh - var(--safe-top) - 10px)); border-radius: 24px 24px 0 0;
     background: rgba(247, 250, 254, 0.96); backdrop-filter: blur(12px) saturate(1.1); -webkit-backdrop-filter: blur(12px) saturate(1.1);
   }
   .lumo-panel::before { content: ''; position: absolute; z-index: 2; top: 6px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: rgba(255, 255, 255, 0.55); }
@@ -153,12 +153,18 @@
 }
 .lumo-launch:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(31, 42, 77, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.4) inset, 0 0 30px rgba(143, 208, 224, 0.7); }
 .lumo-launch:focus-visible { outline: none; box-shadow: var(--focus), 0 12px 30px rgba(31, 42, 77, 0.36); }
-@media (max-width: 899px) { .lumo-launch { bottom: calc(74px + var(--safe-bottom)); right: max(14px, var(--safe-right)); } } /* clear of the bottom tab bar */
-@media (max-width: 899px) and (max-height: 500px) { .lumo-launch { bottom: calc(62px + var(--safe-bottom)); height: 44px; padding: 0 14px; } }
-@media (max-width: 480px) { .lumo-launch { width: 52px; padding: 0; justify-content: center; } .lumo-launch-text { display: none; } }
+@media (max-width: 899px) {
+  .lumo-launch { bottom: calc(68px + var(--safe-bottom)); right: max(12px, var(--safe-right)); }
+  body:has(.runner-bar) .lumo-launch,
+  body:has(.challenge-active) .lumo-launch,
+  body:has(.drill) .lumo-launch,
+  body:has(.ad-call) .lumo-launch { display: none; }
+} /* clear of the bottom tab bar and never obstructs mobile quizzes or live speaking */
+@media (max-width: 899px) and (max-height: 500px) { .lumo-launch { bottom: calc(60px + var(--safe-bottom)); height: 42px; padding: 0 12px; } }
+@media (max-width: 480px) { .lumo-launch { width: 46px; height: 46px; padding: 0; justify-content: center; } .lumo-launch-text { display: none; } }
 body:has(.runner-bar) .lumo-launch { bottom: calc(104px + var(--safe-bottom)); }
 body:has(.runner-bar.is-correct) .lumo-launch,
-body:has(.runner-bar.is-wrong) .lumo-launch { bottom: calc(176px + var(--safe-bottom)); }
+body:has(.runner-bar.is-wrong) .lumo-launch { display: none; }
 
 .lumo-starters { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 2px; }
 .lumo-starters .lumo-chip { flex: none; }

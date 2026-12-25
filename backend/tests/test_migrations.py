@@ -16,7 +16,30 @@ def _config(buffer=None) -> Config:
 
 
 def test_single_migration_head():
-    assert ScriptDirectory.from_config(_config()).get_heads() == ["0013"]
+    assert ScriptDirectory.from_config(_config()).get_heads() == ["0014"]
+
+
+def test_0014_sql_adds_unit_progress_checkpoint_columns_with_constraint():
+    buffer = io.StringIO()
+    command.upgrade(_config(buffer), "0013:0014", sql=True)
+    sql = buffer.getvalue()
+    assert "ALTER TABLE unit_progress" in sql
+    assert "lesson_checkpoint" in sql
+    assert "checkpoint_version" in sql
+    assert "checkpoint_updated_at" in sql
+    assert "ck_unit_progress_checkpoint_version_valid" in sql
+
+
+def test_0014_downgrade_sql_only_drops_checkpoint_columns():
+    buffer = io.StringIO()
+    command.downgrade(_config(buffer), "0014:0013", sql=True)
+    sql = buffer.getvalue()
+    assert "ck_unit_progress_checkpoint_version_valid" in sql
+    assert "DROP COLUMN checkpoint_updated_at" in sql
+    assert "DROP COLUMN checkpoint_version" in sql
+    assert "DROP COLUMN lesson_checkpoint" in sql
+    assert "DROP TABLE unit_progress" not in sql
+    assert "DROP TABLE refresh_sessions" not in sql
 
 
 def test_0013_sql_creates_refresh_sessions_with_constraints():

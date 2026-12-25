@@ -269,8 +269,24 @@ def submit_challenge(db: Session, user: User, unit_id: uuid.UUID, body: Challeng
             progress.last_correct, progress.last_total, progress.last_attempt_at = correct, total, moment
             if progress.completed_at is None:
                 progress.completed_at = moment
-            if passed and progress.passed_at is None:
-                progress.passed_at = moment  # permanent: later failures never clear this
+            if passed:
+                if progress.passed_at is None:
+                    progress.passed_at = moment  # permanent: later failures never clear this
+                progress.lesson_checkpoint = None
+            else:
+                # Reset stale challenge answers on failure while preserving prior learning/practice summary if present.
+                existing_cp = progress.lesson_checkpoint if isinstance(progress.lesson_checkpoint, dict) else {}
+                progress.lesson_checkpoint = {
+                    "step": "challenge",
+                    "vocab_index": existing_cp.get("vocab_index", 0),
+                    "speak_started": bool(existing_cp.get("speak_started", False)),
+                    "speak_index": existing_cp.get("speak_index", 0),
+                    "practice": None,
+                    "practice_summary": existing_cp.get("practice_summary"),
+                    "challenge": {"started": False, "index": 0, "answers": {}},
+                }
+            progress.checkpoint_version = (progress.checkpoint_version or 0) + 1
+            progress.checkpoint_updated_at = moment
 
             db.commit()
             return _challenge_result(db, user, unit, attempt)

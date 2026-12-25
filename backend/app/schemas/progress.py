@@ -146,3 +146,99 @@ class VocabularyPage(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+# --- cross-device lesson checkpoints ---------------------------------------------------------------
+
+CheckpointStage = Literal["intro", "vocab", "speak", "sentences", "practice", "challenge"]
+
+
+class CheckpointPracticeSummary(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    total: int = Field(ge=0, le=500)
+    correct: int = Field(ge=0, le=500)
+    xp: int = Field(ge=0, le=5000)
+
+
+class CheckpointPracticeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    index: int = Field(default=0, ge=0, le=500)
+    xp: int = Field(default=0, ge=0, le=5000)
+    correct_ids: list[uuid.UUID] = Field(default_factory=list, max_length=200)
+    eliminated_by_question: dict[uuid.UUID, list[uuid.UUID]] = Field(default_factory=dict)
+    last_submission_id: uuid.UUID | None = None
+
+
+class CheckpointChallengeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    started: bool = False
+    index: int = Field(default=0, ge=0, le=200)
+    answers: dict[uuid.UUID, AnswerPayload] = Field(default_factory=dict)
+
+
+class LessonCheckpointIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    step: CheckpointStage
+    vocab_index: int = Field(default=0, ge=0, le=500)
+    speak_started: bool = False
+    speak_index: int = Field(default=0, ge=0, le=50)
+    practice: CheckpointPracticeIn | None = None
+    practice_summary: CheckpointPracticeSummary | None = None
+    challenge: CheckpointChallengeIn | None = None
+
+
+class CheckpointSaveRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_version: int = Field(ge=0)
+    checkpoint: LessonCheckpointIn
+
+
+class CheckpointPracticeFeedbackOut(BaseModel):
+    question_id: uuid.UUID
+    submission_id: uuid.UUID
+    answer: AnswerPayload
+    result: AnswerResult
+
+
+class CheckpointPracticeOut(BaseModel):
+    index: int
+    xp: int
+    correct_ids: list[uuid.UUID]
+    eliminated_by_question: dict[uuid.UUID, list[uuid.UUID]]
+    feedback: CheckpointPracticeFeedbackOut | None = None
+
+
+class CheckpointChallengeOut(BaseModel):
+    started: bool
+    index: int
+    answers: dict[uuid.UUID, AnswerPayload]
+
+
+class LessonCheckpointOut(BaseModel):
+    step: CheckpointStage
+    vocab_index: int
+    speak_started: bool
+    speak_index: int
+    practice: CheckpointPracticeOut | None = None
+    practice_summary: CheckpointPracticeSummary | None = None
+    challenge: CheckpointChallengeOut | None = None
+
+
+class CheckpointStateOut(BaseModel):
+    unit_id: uuid.UUID
+    course_id: uuid.UUID
+    language_code: str
+    version: int
+    updated_at: datetime | None
+    passed: bool
+    checkpoint: LessonCheckpointOut | None
+
+
+class CheckpointSyncOut(CheckpointStateOut):
+    applied: bool
+    conflict: bool

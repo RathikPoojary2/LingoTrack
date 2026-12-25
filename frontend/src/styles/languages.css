@@ -46,7 +46,7 @@
 .lg-filters { display: flex; flex-wrap: wrap; gap: 6px; }
 .lg-chip { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--lg-edge); background: var(--lg-glass); color: var(--sk-ink); font: 600 0.9rem var(--font-body); cursor: pointer; box-shadow: 0 2px 8px rgba(18, 59, 112, 0.14); }
 .lg-chip.is-on { background: linear-gradient(135deg, #fff1c2, var(--sk-gold)); border-color: rgba(214, 170, 70, 0.6); box-shadow: 0 3px 0 rgba(36, 60, 90, 0.5); }
-.lg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 16px; }
+.lg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr)); gap: 16px; }
 .lg-card { display: flex; flex-direction: column; padding: 0; overflow: hidden; text-align: start; cursor: pointer; border-radius: 24px; border: 2px solid var(--lg-edge); background: var(--lg-glass); box-shadow: var(--lg-shadow); color: var(--sk-ink); font: inherit; }
 .lg-card-art { position: relative; display: block; height: 132px; overflow: hidden; }
 .lg-card-art .lg-art { position: absolute; inset: 0; }
@@ -78,7 +78,7 @@
 
 @media (max-width: 899px) {
   .lg-page { padding-bottom: 88px; }
-  .lg-confirm { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); max-width: calc(100% - 76px); }
+  .lg-confirm { bottom: calc(70px + var(--safe-bottom)); max-width: calc(100% - 66px); }
   .lg-confirm .btn { width: 100%; justify-content: center; }
 }
 @media (max-width: 720px) {

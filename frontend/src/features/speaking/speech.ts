@@ -28,7 +28,7 @@ export function stopSpeaking() {
   if (ttsSupported()) window.speechSynthesis.cancel()
 }
 
-export type RecognitionIssue = 'denied' | 'missing' | 'network' | 'silence' | 'interrupted' | 'other'
+export type RecognitionIssue = 'denied' | 'missing' | 'network' | 'silence' | 'interrupted' | 'unsupported' | 'other'
 
 export interface Recognizer {
   start: () => void
@@ -88,21 +88,41 @@ const ISSUES: Record<string, RecognitionIssue> = {
   aborted: 'interrupted',
 }
 
-function classifyNativeSpeechError(err: unknown): RecognitionIssue {
-  const msg = err instanceof Error ? err.message : String(err ?? '')
-  if (/permission|denied|not authorized/i.test(msg)) return 'denied'
-  if (/no match|didn't catch|speech timeout|no speech|silence/i.test(msg)) return 'silence'
-  if (/network|connection|internet/i.test(msg)) return 'network'
-  if (/unavailable|busy|audio/i.test(msg)) return 'missing'
+function extractNativeSpeechErrorMessage(err: unknown): string {
+  if (err instanceof Error) return err.message
+  if (typeof err === 'object' && err !== null && 'message' in err) {
+    const msg = (err as { message?: unknown }).message
+    if (typeof msg === 'string') return msg
+  }
+  return String(err ?? '')
+}
+
+export function classifyNativeSpeechError(err: unknown): RecognitionIssue {
+  const msg = extractNativeSpeechErrorMessage(err)
+  if (/permission|denied|not authorized|insufficient permissions|missing permission/i.test(msg)) return 'denied'
+  if (/no match|didn't catch|didn't understand|speech timeout|no speech|silence/i.test(msg)) return 'silence'
+  if (/network|connection|internet|error from server/i.test(msg)) return 'network'
+  if (/unsupported|language.*not.*support|locale.*not.*support/i.test(msg)) return 'unsupported'
+  if (/not available|unavailable|busy|audio|microphone/i.test(msg)) return 'missing'
   return 'other'
 }
 
+const STOP_SETTLE_TIMEOUT_MS = 3000
+
 /** Native Android speech recognizer backed by android.speech.SpeechRecognizer (free system speech engine). */
 export function createNativeRecognizer(lang: string, h: RecognizerHandlers): Recognizer {
-  let cancelled = false
-  let stopped = false
-  let latest = ''
+  let sessionSeq = 0
+  let activeSession = 0
+  let stopping = false
+  let stopTimer: ReturnType<typeof setTimeout> | null = null
   const handles: { remove: () => Promise<void> }[] = []
+
+  const clearStopTimer = () => {
+    if (stopTimer !== null) {
+      clearTimeout(stopTimer)
+      stopTimer = null
+    }
+  }
 
   const clearListeners = () => {
     while (handles.length > 0) {
@@ -111,66 +131,88 @@ export function createNativeRecognizer(lang: string, h: RecognizerHandlers): Rec
     }
   }
 
+  const finishSession = (mySession: number, callback: () => void) => {
+    if (mySession !== sessionSeq || activeSession !== mySession) return
+    activeSession = 0
+    stopping = false
+    clearStopTimer()
+    clearListeners()
+    callback()
+  }
+
   return {
     start: () => {
-      cancelled = false
-      stopped = false
-      latest = ''
+      const hadActiveSession = activeSession !== 0
+      sessionSeq += 1
+      const mySession = sessionSeq
+      activeSession = mySession
+      stopping = false
+      clearStopTimer()
+      clearListeners()
+
       void (async () => {
         try {
-          const partialHandle = await SpeechRecognition.addListener('partialResults', (data) => {
-            if (cancelled) return
-            const text = (data.matches?.[0] ?? '').trim()
-            if (text) {
-              latest = text
-              h.onResult(text, false)
-            }
-          })
-          handles.push(partialHandle)
+          if (hadActiveSession) {
+            await SpeechRecognition.stop().catch(() => {})
+            if (mySession !== sessionSeq) return
+          }
 
           const stateHandle = await SpeechRecognition.addListener('listeningState', (data) => {
-            if (cancelled) return
-            if (data.status === 'stopped' && !stopped) {
-              stopped = true
-              clearListeners()
-              h.onEnd()
-            }
+            if (mySession !== sessionSeq) return
+            // Android emits onEndOfSpeech ('stopped') before onResults delivers the transcript;
+            // wait for SpeechRecognition.start() to resolve or reject before settling the session.
+            void data
           })
+          if (mySession !== sessionSeq) {
+            void stateHandle.remove().catch(() => {})
+            return
+          }
           handles.push(stateHandle)
+
+          if (stopping) {
+            finishSession(mySession, () => h.onEnd())
+            return
+          }
 
           const res = await SpeechRecognition.start({
             language: toLocale(lang),
             maxResults: 3,
-            partialResults: true,
+            partialResults: false,
             popup: false,
           })
-          if (cancelled) return
-          const match = (res.matches?.[0] ?? latest).trim()
-          stopped = true
-          clearListeners()
-          if (match) h.onResult(match, true)
-          else h.onEnd()
+          if (mySession !== sessionSeq) return
+          const match = (res?.matches?.[0] ?? '').trim()
+          finishSession(mySession, () => {
+            if (match) h.onResult(match, true)
+            else h.onEnd()
+          })
         } catch (err) {
-          if (cancelled) return
-          stopped = true
-          clearListeners()
-          h.onError(classifyNativeSpeechError(err))
+          finishSession(mySession, () => {
+            h.onError(classifyNativeSpeechError(err))
+          })
         }
       })()
     },
     stop: () => {
-      if (stopped) return
-      stopped = true
-      void SpeechRecognition.stop().catch(() => {}).finally(() => {
-        clearListeners()
-        if (!cancelled) h.onEnd()
-      })
+      if (activeSession === 0 || stopping) return
+      const mySession = activeSession
+      stopping = true
+      clearStopTimer()
+      stopTimer = setTimeout(() => {
+        finishSession(mySession, () => h.onEnd())
+      }, STOP_SETTLE_TIMEOUT_MS)
+      void SpeechRecognition.stop().catch(() => {})
     },
     abort: () => {
-      cancelled = true
-      stopped = true
-      void SpeechRecognition.stop().catch(() => {})
+      const wasActive = activeSession !== 0
+      sessionSeq += 1
+      activeSession = 0
+      stopping = false
+      clearStopTimer()
       clearListeners()
+      if (wasActive) {
+        void SpeechRecognition.stop().catch(() => {})
+      }
     },
   }
 }

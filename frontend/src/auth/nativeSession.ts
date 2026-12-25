@@ -265,7 +265,6 @@ export async function signInWithNativeGoogle(): Promise<string> {
       provider: 'google',
       options: {
         style: 'standard',
-        scopes: ['email', 'profile'],
       },
     })
   } catch (err) {

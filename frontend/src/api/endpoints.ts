@@ -46,6 +46,14 @@ export const learn = {
       method: 'POST',
       body: { attempt_id: attemptId, answers },
     }),
+  getCheckpoint: (unitId: string) => request<T.CheckpointStateOut>(`/units/${unitId}/checkpoint`),
+  saveCheckpoint: (unitId: string, body: T.CheckpointSaveRequest) =>
+    request<T.CheckpointSyncOut>(`/units/${unitId}/checkpoint`, { method: 'PUT', body }),
+  resetCheckpoint: (unitId: string, baseVersion: number) =>
+    request<T.CheckpointSyncOut>(`/units/${unitId}/checkpoint`, {
+      method: 'DELETE',
+      query: { base_version: baseVersion },
+    }),
   progress: (courseId?: string) => request<T.ProgressOut>('/progress', { query: { course_id: courseId } }),
 }
 

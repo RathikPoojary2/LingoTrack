@@ -5,10 +5,17 @@ import { motion } from 'motion/react'
 import { BookText, Languages, Layers, Mic, PenLine, type LucideIcon } from 'lucide-react'
 import { practice } from '../../api/endpoints'
 import type { PracticeCategoryKey } from '../../api/types'
+import { useOptionalAuthUser } from '../../auth/auth'
 import { useI18n, type MessageKey } from '../../i18n/i18n'
 import { registerActiveSessionGuard } from '../../platform/nativeLifecycle'
 import { QuestionRunner, type RunnerSummary } from '../exercises/QuestionRunner'
 import { SessionSummary } from '../exercises/SessionSummary'
+import {
+  clearPracticeCheckpoint,
+  readPracticeCheckpoint,
+  writePracticeCheckpoint,
+} from '../learn/lessonCheckpoint'
+import { useLearningLanguage } from '../shared/useLearningLanguage'
 import { EmptyState, ErrorState, LoadingBlock, QueryView, WorldHead } from '../../ui/primitives'
 
 const META: Record<PracticeCategoryKey, { title: MessageKey; blurb: MessageKey; icon: LucideIcon; hue: string }> = {
@@ -65,15 +72,28 @@ export function PracticeIndex() {
 
 export function PracticeRun() {
   const { t } = useI18n()
+  const user = useOptionalAuthUser()
+  const languageCode = useLearningLanguage()
   const { category = 'mixed' } = useParams()
   const navigate = useNavigate()
   const [round, setRound] = useState(0)
   const [summary, setSummary] = useState<RunnerSummary | null>(null)
-  // Always fetch a fresh set so the server's rotation (least recently answered first) applies on every round.
-  const q = useQuery({ queryKey: ['practice', 'set', category, round], queryFn: () => practice.set(category), gcTime: 0, staleTime: 0, refetchOnWindowFocus: false })
+  const [restoredCp, setRestoredCp] = useState(() =>
+    round === 0 ? readPracticeCheckpoint({ userId: user?.id, languageCode, category }) : null,
+  )
+  // Always fetch a fresh set unless resuming an active interrupted Practice session for the same user/language/category.
+  const q = useQuery({
+    queryKey: ['practice', 'set', category, round],
+    queryFn: () => practice.set(category),
+    enabled: !restoredCp,
+    gcTime: 0,
+    staleTime: 0,
+    refetchOnWindowFocus: false,
+  })
+  const questions = restoredCp ? restoredCp.questions : (q.data?.questions ?? [])
   const meta = META[category as PracticeCategoryKey]
   const title = meta ? t(meta.title) : t('practice.title')
-  const hasQuestions = !q.isPending && !q.isError && (q.data?.questions.length ?? 0) > 0
+  const hasQuestions = (!!restoredCp || (!q.isPending && !q.isError)) && questions.length > 0
 
   useEffect(() => {
     if (!hasQuestions || summary) return
@@ -82,13 +102,16 @@ export function PracticeRun() {
       message: t('native.leave.practice'),
       confirmLabel: t('native.leave.confirm'),
       cancelLabel: t('native.leave.stay'),
-      onConfirmLeave: () => navigate('/app/practice', { replace: true }),
+      onConfirmLeave: () => {
+        clearPracticeCheckpoint({ userId: user?.id, languageCode, category })
+        navigate('/app/practice', { replace: true })
+      },
     }))
-  }, [hasQuestions, summary, navigate, t])
+  }, [hasQuestions, summary, navigate, t, user?.id, languageCode, category])
 
-  if (q.isPending) return <div className="container lesson-wrap"><LoadingBlock rows={3} label={t('practice.getting')} /></div>
-  if (q.isError) return <div className="container lesson-wrap"><ErrorState error={q.error} onRetry={() => void q.refetch()} /></div>
-  if (!q.data.questions.length) {
+  if (!restoredCp && q.isPending) return <div className="container lesson-wrap"><LoadingBlock rows={3} label={t('practice.getting')} /></div>
+  if (!restoredCp && q.isError) return <div className="container lesson-wrap"><ErrorState error={q.error} onRetry={() => void q.refetch()} /></div>
+  if (!questions.length) {
     return (
       <div className="container lesson-wrap">
         <EmptyState title={t('practice.empty')} action={<Link className="btn btn-soft" to="/app/practice">{t('practice.chooseOther')}</Link>}>
@@ -101,7 +124,18 @@ export function PracticeRun() {
     return (
       <div className="container lesson-wrap">
         <SessionSummary summary={summary} title={t('practice.complete')}>
-          <button type="button" className="btn btn-go" onClick={() => { setSummary(null); setRound((r) => r + 1) }}>{t('practice.another')}</button>
+          <button
+            type="button"
+            className="btn btn-go"
+            onClick={() => {
+              clearPracticeCheckpoint({ userId: user?.id, languageCode, category })
+              setRestoredCp(null)
+              setSummary(null)
+              setRound((r) => r + 1)
+            }}
+          >
+            {t('practice.another')}
+          </button>
           <Link className="btn btn-soft" to="/app/practice">{t('practice.allTopics')}</Link>
         </SessionSummary>
       </div>
@@ -109,7 +143,32 @@ export function PracticeRun() {
   }
   return (
     <div className="container lesson-wrap">
-      <QuestionRunner title={t('practice.sessionTitle', { title })} questions={q.data.questions} onExit={() => navigate('/app/practice')} onFinish={setSummary} finishLabel={t('practice.finish')} />
+      <QuestionRunner
+        title={t('practice.sessionTitle', { title })}
+        questions={questions}
+        initialCheckpoint={restoredCp?.runner ?? null}
+        onCheckpointChange={(runner) => {
+          if (!user?.id) return
+          writePracticeCheckpoint({
+            version: 1,
+            userId: user.id,
+            languageCode,
+            category,
+            questions,
+            runner,
+            updatedAt: Date.now(),
+          })
+        }}
+        onExit={() => {
+          clearPracticeCheckpoint({ userId: user?.id, languageCode, category })
+          navigate('/app/practice')
+        }}
+        onFinish={(s) => {
+          clearPracticeCheckpoint({ userId: user?.id, languageCode, category })
+          setSummary(s)
+        }}
+        finishLabel={t('practice.finish')}
+      />
     </div>
   )
 }

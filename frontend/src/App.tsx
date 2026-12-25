@@ -111,7 +111,7 @@ function NativeEntryRedirect() {
   }
   if (state.status === 'error') {
     return (
-      <div className="container">
+      <div className="container app-fallback">
         <ErrorState error={state.error} onRetry={() => void refresh()} />
       </div>
     )

@@ -147,4 +147,40 @@ describe('question runner', () => {
     expect(await screen.findByText('Excellent!')).toBeInTheDocument()
     expect((calls[0].body as { submission_id: string }).submission_id).toBe((calls[1].body as { submission_id: string }).submission_id)
   })
+
+  it('advances cleanly once per Continue tap and marks long-option decks with is-long', async () => {
+    const q1 = {
+      ...base,
+      id: 'q1',
+      type: 'multiple_choice' as const,
+      prompt: 'Choose one',
+      options: [opt('a1', 'Hallo'), opt('a2', 'Danke'), opt('a3', 'Bitte'), opt('a4', 'Tschuss')],
+    }
+    const q2 = {
+      ...base,
+      id: 'q2',
+      type: 'multiple_choice' as const,
+      prompt: 'Second question',
+      options: [
+        opt('b1', 'Short'),
+        opt('b2', 'A noticeably longer option string here'),
+        opt('b3', 'Another'),
+        opt('b4', 'Option four'),
+      ],
+    }
+    const q3 = { ...base, id: 'q3', type: 'multiple_choice' as const, prompt: 'Third question', options: [opt('c1', 'Ja'), opt('c2', 'Nein')] }
+    mockApi({
+      'POST /questions/q1/answer': () => ({ json: ok }),
+      'POST /questions/q2/answer': () => ({ json: ok }),
+    })
+    renderApp(<QuestionRunner title="Practice" questions={[q1, q2, q3]} onFinish={() => {}} onExit={() => {}} />)
+    expect(document.querySelector('.deck-cards')).not.toHaveClass('is-long')
+    await userEvent.click(pick('Hallo'))
+    await userEvent.click(screen.getByRole('button', { name: /check answer/i }))
+    const cont = await screen.findByRole('button', { name: /continue/i })
+    await userEvent.click(cont)
+    expect(await screen.findByText('Second question')).toBeInTheDocument()
+    expect(screen.queryByText('Third question')).not.toBeInTheDocument()
+    expect(document.querySelector('.deck-bubbles')).not.toBeNull()
+  })
 })

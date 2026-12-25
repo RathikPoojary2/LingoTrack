@@ -12,6 +12,9 @@ from app.schemas.progress import (
     AnswerResult,
     ChallengeRequest,
     ChallengeResult,
+    CheckpointSaveRequest,
+    CheckpointStateOut,
+    CheckpointSyncOut,
     ProgressOut,
     UnitProgressItem,
     VocabularyPage,
@@ -64,6 +67,34 @@ def complete_unit(unit_id: uuid.UUID, user: User = Depends(get_onboarded_user), 
     result = progress.complete_unit(db, user, unit)
     achievements.evaluate_safely(db, user)
     return result
+
+
+@router.get("/units/{unit_id}/checkpoint", response_model=CheckpointStateOut, summary="Get the saved lesson checkpoint for a unit")
+def get_unit_checkpoint(unit_id: uuid.UUID, user: User = Depends(get_onboarded_user), db: Session = Depends(get_db)):
+    unit = content.visible_unit(db, user, unit_id)
+    return progress.get_lesson_checkpoint(db, user, unit)
+
+
+@router.put("/units/{unit_id}/checkpoint", response_model=CheckpointSyncOut, summary="Save the lesson checkpoint with optimistic version check")
+def save_unit_checkpoint(
+    unit_id: uuid.UUID,
+    body: CheckpointSaveRequest,
+    user: User = Depends(get_onboarded_user),
+    db: Session = Depends(get_db),
+):
+    unit = content.visible_unit(db, user, unit_id)
+    return progress.save_lesson_checkpoint(db, user, unit, body)
+
+
+@router.delete("/units/{unit_id}/checkpoint", response_model=CheckpointSyncOut, summary="Clear the lesson checkpoint (Restart Lesson)")
+def reset_unit_checkpoint(
+    unit_id: uuid.UUID,
+    base_version: int = Query(..., ge=0),
+    user: User = Depends(get_onboarded_user),
+    db: Session = Depends(get_db),
+):
+    unit = content.visible_unit(db, user, unit_id)
+    return progress.reset_lesson_checkpoint(db, user, unit, base_version=base_version)
 
 
 @router.get("/progress", response_model=ProgressOut, summary="Your progress through the course path")

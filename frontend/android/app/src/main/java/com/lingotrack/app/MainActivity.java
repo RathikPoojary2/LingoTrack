@@ -36,22 +36,7 @@ public class MainActivity extends BridgeActivity {
         View root = findViewById(android.R.id.content);
         if (root != null) {
             ViewCompat.setOnApplyWindowInsetsListener(root, (view, windowInsets) -> {
-                Insets bars = windowInsets.getInsets(
-                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
-                );
-                Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
-
-                lastTopPx = Math.max(0, bars.top);
-                lastRightPx = Math.max(0, bars.right);
-                lastLeftPx = Math.max(0, bars.left);
-                lastImePx = Math.max(0, ime.bottom);
-                lastBottomPx = lastImePx > bars.bottom ? 0 : Math.max(0, bars.bottom);
-
-                // Keep edge-to-edge under system bars when keyboard is hidden, but shrink the WebView cleanly above the IME.
-                int contentBottomPadding = lastImePx > bars.bottom ? lastImePx : 0;
-                if (view.getPaddingBottom() != contentBottomPadding) {
-                    view.setPadding(0, 0, 0, contentBottomPadding);
-                }
+                captureInsets(view, windowInsets);
                 pushInsetsToWebView();
                 return windowInsets;
             });
@@ -62,9 +47,47 @@ public class MainActivity extends BridgeActivity {
             this.bridge.addWebViewListener(new WebViewListener() {
                 @Override
                 public void onPageLoaded(WebView webView) {
-                    pushInsetsToWebView();
+                    syncInsetsFromRoot();
                 }
             });
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        syncInsetsFromRoot();
+    }
+
+    private void syncInsetsFromRoot() {
+        View root = findViewById(android.R.id.content);
+        if (root == null) return;
+        WindowInsetsCompat current = ViewCompat.getRootWindowInsets(root);
+        if (current != null) {
+            captureInsets(root, current);
+            pushInsetsToWebView();
+        }
+        if (lastTopPx == 0) {
+            ViewCompat.requestApplyInsets(root);
+        }
+    }
+
+    private void captureInsets(View view, WindowInsetsCompat windowInsets) {
+        Insets bars = windowInsets.getInsets(
+            WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+        );
+        Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
+
+        lastTopPx = Math.max(0, bars.top);
+        lastRightPx = Math.max(0, bars.right);
+        lastLeftPx = Math.max(0, bars.left);
+        lastImePx = Math.max(0, ime.bottom);
+        lastBottomPx = lastImePx > bars.bottom ? 0 : Math.max(0, bars.bottom);
+
+        // Keep edge-to-edge under system bars when keyboard is hidden, but shrink the WebView cleanly above the IME.
+        int contentBottomPadding = lastImePx > bars.bottom ? lastImePx : 0;
+        if (view.getPaddingBottom() != contentBottomPadding) {
+            view.setPadding(0, 0, 0, contentBottomPadding);
         }
     }
 

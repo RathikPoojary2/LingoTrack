@@ -6,10 +6,17 @@ import { motion } from 'motion/react'
 import { Play } from 'lucide-react'
 import { revision } from '../../api/endpoints'
 import type { MasteryStatus, QuestionOut, RevisionOut } from '../../api/types'
+import { useOptionalAuthUser } from '../../auth/auth'
 import { useI18n } from '../../i18n/i18n'
 import { registerActiveSessionGuard, registerBackInterceptor } from '../../platform/nativeLifecycle'
 import { QuestionRunner, type RunnerSummary } from '../exercises/QuestionRunner'
 import { SessionSummary } from '../exercises/SessionSummary'
+import {
+  clearRevisionCheckpoint,
+  readRevisionCheckpoint,
+  writeRevisionCheckpoint,
+  type RunnerCheckpoint,
+} from '../learn/lessonCheckpoint'
 import { AnimatedNumber, EmptyState, ProgressBar, QueryView, WorldHead } from '../../ui/primitives'
 import { useLearningLanguage } from '../shared/useLearningLanguage'
 
@@ -21,10 +28,28 @@ export function StatusChip({ status }: { status: MasteryStatus }) {
 
 export default function Revision() {
   const { t } = useI18n()
+  const user = useOptionalAuthUser()
+  const languageCode = useLearningLanguage()
   const q = useQuery({ queryKey: ['revision'], queryFn: revision.get })
   const [session, setSession] = useState<QuestionOut[] | null>(null)
+  const [initialRunnerCp, setInitialRunnerCp] = useState<RunnerCheckpoint | null>(null)
   const [summary, setSummary] = useState<RunnerSummary | null>(null)
   const navigate = useNavigate()
+
+  // Restore an interrupted revision session once due questions arrive from the server.
+  useEffect(() => {
+    if (session || summary || !user?.id || !q.data?.questions.length) return
+    const saved = readRevisionCheckpoint({ userId: user.id, languageCode })
+    if (!saved) return
+    const qMap = new Map(q.data.questions.map((item) => [item.id, item]))
+    const matched = saved.questionIds.map((id) => qMap.get(id)).filter((item): item is QuestionOut => !!item)
+    if (matched.length > 0) {
+      setInitialRunnerCp(saved.runner)
+      setSession(matched)
+    } else {
+      clearRevisionCheckpoint({ userId: user.id, languageCode })
+    }
+  }, [session, summary, user?.id, languageCode, q.data])
 
   useEffect(() => {
     if (!session || summary) return
@@ -33,24 +58,56 @@ export default function Revision() {
       message: t('native.leave.revision'),
       confirmLabel: t('native.leave.confirm'),
       cancelLabel: t('native.leave.stay'),
-      onConfirmLeave: () => setSession(null),
+      onConfirmLeave: () => {
+        clearRevisionCheckpoint({ userId: user?.id, languageCode })
+        setInitialRunnerCp(null)
+        setSession(null)
+      },
     }))
-  }, [session, summary, t])
+  }, [session, summary, t, user?.id, languageCode])
 
   useEffect(() => {
     if (!summary) return
     return registerBackInterceptor(() => {
+      clearRevisionCheckpoint({ userId: user?.id, languageCode })
+      setInitialRunnerCp(null)
       setSummary(null)
       setSession(null)
       void q.refetch()
       return true
     })
-  }, [summary, q])
+  }, [summary, q, user?.id, languageCode])
 
   if (session && !summary) {
     return (
       <div className="container lesson-wrap">
-        <QuestionRunner title={t('revision.title')} questions={session} onExit={() => setSession(null)} onFinish={setSummary} finishLabel={t('practice.finish')} />
+        <QuestionRunner
+          title={t('revision.title')}
+          questions={session}
+          initialCheckpoint={initialRunnerCp}
+          onCheckpointChange={(runner) => {
+            if (!user?.id) return
+            writeRevisionCheckpoint({
+              version: 1,
+              userId: user.id,
+              languageCode,
+              questionIds: session.map((item) => item.id),
+              runner,
+              updatedAt: Date.now(),
+            })
+          }}
+          onExit={() => {
+            clearRevisionCheckpoint({ userId: user?.id, languageCode })
+            setInitialRunnerCp(null)
+            setSession(null)
+          }}
+          onFinish={(s) => {
+            clearRevisionCheckpoint({ userId: user?.id, languageCode })
+            setInitialRunnerCp(null)
+            setSummary(s)
+          }}
+          finishLabel={t('practice.finish')}
+        />
       </div>
     )
   }

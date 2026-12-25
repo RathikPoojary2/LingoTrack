@@ -93,9 +93,10 @@ export function LumoAssistant() {
     const vv = window.visualViewport
     const vw = vv?.width ?? window.innerWidth
     const vh = vv?.height ?? window.innerHeight
+    const capTop = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cap-inset-top')) || 0
     const topbar = document.querySelector<HTMLElement>('.topbar')
     const topbarVisible = topbar && getComputedStyle(topbar).display !== 'none'
-    const topInset = (topbarVisible ? topbar.getBoundingClientRect().bottom : 0) + 8
+    const topInset = Math.max(capTop, topbarVisible ? topbar.getBoundingClientRect().bottom : 0) + 8
     const tabbar = document.querySelector<HTMLElement>('.tabbar')
     const tabVisible = tabbar && getComputedStyle(tabbar).display !== 'none'
     const tabInset = tabVisible ? Math.max(0, vh - tabbar.getBoundingClientRect().top) : 0
@@ -188,7 +189,8 @@ export function LumoAssistant() {
         return
       }
       const bottom = Math.max(0, Math.round(window.innerHeight - (vv.offsetTop + vv.height)))
-      setVvBox({ maxHeight: Math.max(220, Math.round(vv.height) - 8), bottom })
+      const capTop = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cap-inset-top')) || 0
+      setVvBox({ maxHeight: Math.max(200, Math.round(vv.height - capTop) - 10), bottom })
     }
     sync()
     vv.addEventListener('resize', sync)
