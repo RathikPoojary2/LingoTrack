@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { Menu, Mic, Puzzle, Link2, Hammer, TrendingUp, X } from 'lucide-react'
+import { Download, Menu, Mic, Puzzle, Link2, Hammer, TrendingUp, X } from 'lucide-react'
 import { useAuth } from '../../auth/auth'
 import { useI18n } from '../../i18n/i18n'
 import { useVisitorLanguage } from '../../i18n/visitor'
@@ -24,6 +24,17 @@ const FEATURES = [
   { icon: Hammer, key: 'build' },
   { icon: TrendingUp, key: 'progress' },
 ] as const
+
+export const ANDROID_BETA_APK_URL =
+  'https://github.com/RathikPoojary2/LingoTrack/releases/download/v1.0.0-beta/LingoTrack-v1.0.0-beta.apk'
+
+function AndroidIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85l1.84 3.18C4.07 10.74 2.48 13.06 2.25 15.8h19.5c-.23-2.74-1.82-5.06-4.15-6.32zM8.5 13.6a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm7 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM5 17.2v4.3c0 .83.67 1.5 1.5 1.5S8 22.33 8 21.5v-4.3H5zm11 0v4.3c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-4.3h-3zM2.5 16.5C1.67 16.5 1 17.17 1 18v3.5c0 .83.67 1.5 1.5 1.5S4 22.33 4 21.5V18c0-.83-.67-1.5-1.5-1.5zm19 0c-.83 0-1.5.67-1.5 1.5v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V18c0-.83-.67-1.5-1.5-1.5z" />
+    </svg>
+  )
+}
 
 function LanguageSwitch() {
   const { language, setLanguage } = useVisitorLanguage()
@@ -58,6 +69,7 @@ export default function LandingPage() {
             <a href="#try" onClick={() => setMenu(false)}>{t('landing.nav.try')}</a>
             <a href="#map" onClick={() => setMenu(false)}>{t('landing.nav.map')}</a>
             <a href="#features" onClick={() => setMenu(false)}>{t('landing.nav.features')}</a>
+            <a href="#download" onClick={() => setMenu(false)}>{t('landing.nav.android')}</a>
             <Link to={signedIn ? '/app' : '/login'} className="btn btn-soft btn-sm" onClick={() => setMenu(false)}>{signedIn ? t('landing.openApp') : t('landing.login')}</Link>
             {!signedIn && <Link to="/login" className="btn btn-go btn-sm" onClick={() => setMenu(false)}>{t('landing.startShort')}</Link>}
           </nav>
@@ -105,6 +117,47 @@ export default function LandingPage() {
           </ul>
         </section>
 
+        <section className="container l-section" id="download" aria-labelledby="android-h">
+          <div className="panel android-beta-card">
+            <div className="android-beta-main">
+              <p className="eyebrow android-beta-eyebrow">
+                <span className="android-badge-icon" aria-hidden><AndroidIcon /></span>
+                <span>{t('landing.android.eyebrow')}</span>
+              </p>
+              <h2 id="android-h">{t('landing.android.title')}</h2>
+              <p className="lead">{t('landing.android.lead')}</p>
+              <div className="row android-meta-chips" aria-label="Android app details">
+                <span className="chip chip-sky">{t('landing.android.version')}</span>
+                <span className="chip chip-gold">{t('landing.android.size')}</span>
+                <span className="chip chip-green">{t('landing.android.os')}</span>
+              </div>
+              <div className="android-beta-actions">
+                <a
+                  className="btn btn-teal btn-lg android-dl-btn"
+                  href={ANDROID_BETA_APK_URL}
+                  download="LingoTrack-v1.0.0-beta.apk"
+                  rel="noopener noreferrer"
+                >
+                  <AndroidIcon />
+                  <span>{t('landing.android.download')}</span>
+                  <Download size={20} aria-hidden />
+                </a>
+              </div>
+            </div>
+            <div className="android-beta-guide">
+              <h3>{t('landing.android.stepsTitle')}</h3>
+              <ol className="android-install-steps">
+                <li>{t('landing.android.step1')}</li>
+                <li>{t('landing.android.step2')}</li>
+                <li>{t('landing.android.step3')}</li>
+              </ol>
+              <p className="android-beta-notice" role="note">
+                {t('landing.android.notice')}
+              </p>
+            </div>
+          </div>
+        </section>
+
         <section className="container l-section">
           <div className="panel cta-card">
             <Mascot mood="celebrate" size={140} float />
@@ -124,6 +177,7 @@ export default function LandingPage() {
             <a href="#try">{t('landing.nav.try')}</a>
             <a href="#map">{t('landing.nav.map')}</a>
             <a href="#features">{t('landing.nav.features')}</a>
+            <a href="#download">{t('landing.nav.android')}</a>
             <Link to="/privacy-policy">{t('legal.privacy')}</Link>
             <Link to="/terms-of-service">{t('legal.terms')}</Link>
             <Link to="/login">{t('landing.login')}</Link>

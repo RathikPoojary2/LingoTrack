@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import LandingPage, { ANDROID_BETA_APK_URL } from '../features/landing/LandingPage'
 import { SampleLesson, SAMPLE, isSampleCorrect } from '../features/landing/SampleLesson'
 import { LanguagePreview } from '../features/landing/LanguagePreview'
 import { mockApi, renderApp } from './utils'
@@ -65,5 +66,31 @@ describe('landing language preview', () => {
     const chips = within(group).getAllByRole('radio')
     expect(chips).toHaveLength(5)
     expect(chips.map((c) => c.textContent?.trim())).toEqual(['German', 'Spanish', 'French', 'Italian', 'Japanese'])
+  })
+})
+
+describe('landing android beta download', () => {
+  it('exposes direct APK download link, metadata chips, install steps, and beta notice', () => {
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+    mockApi({ 'GET /auth/me': () => ({ status: 401, json: { detail: 'unauthenticated' } }) })
+    renderApp(<LandingPage />, { withAuth: true })
+
+    const dl = screen.getByRole('link', { name: /Download for Android/i })
+    expect(dl).toHaveAttribute('href', ANDROID_BETA_APK_URL)
+    expect(dl).toHaveAttribute('download', 'LingoTrack-v1.0.0-beta.apk')
+    expect(ANDROID_BETA_APK_URL).not.toContain('/releases/tag/')
+
+    expect(screen.getByText('Beta v1.0.0')).toBeInTheDocument()
+    expect(screen.getByText('14.8 MB')).toBeInTheDocument()
+    expect(screen.getByText('Android 7.0+')).toBeInTheDocument()
+    expect(screen.getByText(/Install unknown apps/i)).toBeInTheDocument()
+    expect(screen.getByRole('note')).toHaveTextContent(/Beta Testing Notice/i)
   })
 })
